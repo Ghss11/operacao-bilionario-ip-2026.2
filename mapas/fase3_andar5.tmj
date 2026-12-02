@@ -1,0 +1,2289 @@
+{
+ "type": "map",
+ "version": "1.10",
+ "tiledversion": "1.10.2",
+ "orientation": "orthogonal",
+ "renderorder": "right-down",
+ "width": 40,
+ "height": 29,
+ "tilewidth": 40,
+ "tileheight": 40,
+ "infinite": false,
+ "compressionlevel": -1,
+ "layers": [
+  {
+   "type": "imagelayer",
+   "id": 1,
+   "name": "mapa",
+   "image": "fase3_andar5.png",
+   "x": 0,
+   "y": 0,
+   "offsetx": 0,
+   "offsety": 0,
+   "opacity": 1,
+   "visible": true
+  },
+  {
+   "type": "objectgroup",
+   "id": 2,
+   "name": "paredes",
+   "draworder": "topdown",
+   "objects": [
+    {
+     "id": 1,
+     "name": "parede",
+     "type": "parede",
+     "x": 0,
+     "y": 0,
+     "width": 1600,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 2,
+     "name": "parede",
+     "type": "parede",
+     "x": 440,
+     "y": 80,
+     "width": 40,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 3,
+     "name": "parede",
+     "type": "parede",
+     "x": 1120,
+     "y": 80,
+     "width": 40,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 4,
+     "name": "parede",
+     "type": "parede",
+     "x": 440,
+     "y": 240,
+     "width": 40,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 5,
+     "name": "parede",
+     "type": "parede",
+     "x": 1120,
+     "y": 240,
+     "width": 40,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 6,
+     "name": "parede",
+     "type": "parede",
+     "x": 840,
+     "y": 320,
+     "width": 320,
+     "height": 40,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 7,
+     "name": "parede",
+     "type": "parede",
+     "x": 440,
+     "y": 320,
+     "width": 320,
+     "height": 40,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 8,
+     "name": "parede",
+     "type": "parede",
+     "x": 440,
+     "y": 360,
+     "width": 200,
+     "height": 160,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 9,
+     "name": "parede",
+     "type": "parede",
+     "x": 1520,
+     "y": 80,
+     "width": 80,
+     "height": 440,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 10,
+     "name": "parede",
+     "type": "parede",
+     "x": 0,
+     "y": 80,
+     "width": 80,
+     "height": 440,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 11,
+     "name": "parede",
+     "type": "parede",
+     "x": 960,
+     "y": 360,
+     "width": 200,
+     "height": 160,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 12,
+     "name": "parede",
+     "type": "parede",
+     "x": 0,
+     "y": 520,
+     "width": 640,
+     "height": 40,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 13,
+     "name": "parede",
+     "type": "parede",
+     "x": 960,
+     "y": 520,
+     "width": 640,
+     "height": 40,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 14,
+     "name": "parede",
+     "type": "parede",
+     "x": 960,
+     "y": 560,
+     "width": 40,
+     "height": 200,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 15,
+     "name": "parede",
+     "type": "parede",
+     "x": 600,
+     "y": 560,
+     "width": 40,
+     "height": 200,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 16,
+     "name": "parede",
+     "type": "parede",
+     "x": 960,
+     "y": 840,
+     "width": 40,
+     "height": 240,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 17,
+     "name": "parede",
+     "type": "parede",
+     "x": 0,
+     "y": 560,
+     "width": 80,
+     "height": 520,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 18,
+     "name": "parede",
+     "type": "parede",
+     "x": 600,
+     "y": 840,
+     "width": 40,
+     "height": 240,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 19,
+     "name": "parede",
+     "type": "parede",
+     "x": 1520,
+     "y": 560,
+     "width": 80,
+     "height": 520,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 20,
+     "name": "parede",
+     "type": "parede",
+     "x": 0,
+     "y": 1080,
+     "width": 1600,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 21,
+     "name": "Coluna",
+     "type": "parede",
+     "x": 660,
+     "y": 420,
+     "width": 32,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 22,
+     "name": "Coluna",
+     "type": "parede",
+     "x": 908,
+     "y": 420,
+     "width": 32,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 23,
+     "name": "Coluna",
+     "type": "parede",
+     "x": 660,
+     "y": 620,
+     "width": 32,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 24,
+     "name": "Coluna",
+     "type": "parede",
+     "x": 908,
+     "y": 620,
+     "width": 32,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 25,
+     "name": "Coluna",
+     "type": "parede",
+     "x": 660,
+     "y": 820,
+     "width": 32,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 26,
+     "name": "Coluna",
+     "type": "parede",
+     "x": 908,
+     "y": 820,
+     "width": 32,
+     "height": 80,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 27,
+     "name": "Candelabro",
+     "type": "parede",
+     "x": 664,
+     "y": 1027,
+     "width": 32,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 28,
+     "name": "Candelabro",
+     "type": "parede",
+     "x": 904,
+     "y": 1027,
+     "width": 32,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 29,
+     "name": "Mesa do CEO",
+     "type": "parede",
+     "x": 704,
+     "y": 140,
+     "width": 192,
+     "height": 40,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 30,
+     "name": "Estante do CEO",
+     "type": "parede",
+     "x": 500,
+     "y": 107,
+     "width": 32,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 31,
+     "name": "Estante do CEO",
+     "type": "parede",
+     "x": 532,
+     "y": 107,
+     "width": 32,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 32,
+     "name": "Estante",
+     "type": "parede",
+     "x": 1040,
+     "y": 107,
+     "width": 32,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 33,
+     "name": "Estante",
+     "type": "parede",
+     "x": 1072,
+     "y": 107,
+     "width": 32,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 34,
+     "name": "Sofá",
+     "type": "parede",
+     "x": 561,
+     "y": 255,
+     "width": 94,
+     "height": 33,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 35,
+     "name": "Sofá",
+     "type": "parede",
+     "x": 945,
+     "y": 255,
+     "width": 94,
+     "height": 33,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 36,
+     "name": "Mesa de reunião",
+     "type": "parede",
+     "x": 218,
+     "y": 220,
+     "width": 80,
+     "height": 100,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 37,
+     "name": "Poltrona",
+     "type": "parede",
+     "x": 195,
+     "y": 248,
+     "width": 22,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 38,
+     "name": "Poltrona",
+     "type": "parede",
+     "x": 195,
+     "y": 302,
+     "width": 22,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 39,
+     "name": "Poltrona",
+     "type": "parede",
+     "x": 315,
+     "y": 248,
+     "width": 22,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 40,
+     "name": "Poltrona",
+     "type": "parede",
+     "x": 315,
+     "y": 302,
+     "width": 22,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 41,
+     "name": "Arquivo",
+     "type": "parede",
+     "x": 400,
+     "y": 101,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 42,
+     "name": "Copiadora",
+     "type": "parede",
+     "x": 101,
+     "y": 119,
+     "width": 53,
+     "height": 40,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 43,
+     "name": "Câmeras",
+     "type": "parede",
+     "x": 1190,
+     "y": 93,
+     "width": 82,
+     "height": 61,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 44,
+     "name": "Câmeras",
+     "type": "parede",
+     "x": 1286,
+     "y": 93,
+     "width": 82,
+     "height": 61,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 45,
+     "name": "Câmeras",
+     "type": "parede",
+     "x": 1382,
+     "y": 93,
+     "width": 82,
+     "height": 61,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 46,
+     "name": "Mesa de vigilância",
+     "type": "parede",
+     "x": 1203,
+     "y": 240,
+     "width": 58,
+     "height": 35,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 47,
+     "name": "Mesa de vigilância",
+     "type": "parede",
+     "x": 1267,
+     "y": 240,
+     "width": 58,
+     "height": 35,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 48,
+     "name": "Mesa de vigilância",
+     "type": "parede",
+     "x": 1331,
+     "y": 240,
+     "width": 58,
+     "height": 35,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 49,
+     "name": "Armário de chaves",
+     "type": "parede",
+     "x": 1470,
+     "y": 305,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 50,
+     "name": "Pedestal da GPU protótipo",
+     "type": "parede",
+     "x": 310,
+     "y": 790,
+     "width": 60,
+     "height": 60,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 51,
+     "name": "Vitrine de troféus",
+     "type": "parede",
+     "x": 122,
+     "y": 641,
+     "width": 62,
+     "height": 75,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 52,
+     "name": "Vitrine de troféus",
+     "type": "parede",
+     "x": 502,
+     "y": 641,
+     "width": 62,
+     "height": 75,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 53,
+     "name": "Vitrine de troféus",
+     "type": "parede",
+     "x": 122,
+     "y": 941,
+     "width": 62,
+     "height": 75,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 54,
+     "name": "Vitrine de troféus",
+     "type": "parede",
+     "x": 502,
+     "y": 941,
+     "width": 62,
+     "height": 75,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 55,
+     "name": "Porta do cofre",
+     "type": "parede",
+     "x": 1160,
+     "y": 620,
+     "width": 200,
+     "height": 180,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 56,
+     "name": "Baú de ouro",
+     "type": "parede",
+     "x": 1030,
+     "y": 860,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 57,
+     "name": "Baú de ouro",
+     "type": "parede",
+     "x": 1100,
+     "y": 860,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 58,
+     "name": "Baú de ouro",
+     "type": "parede",
+     "x": 1390,
+     "y": 860,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 59,
+     "name": "Baú de ouro",
+     "type": "parede",
+     "x": 1460,
+     "y": 860,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 60,
+     "name": "Vaso",
+     "type": "parede",
+     "x": 662,
+     "y": 276,
+     "width": 32,
+     "height": 28,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 61,
+     "name": "Totem NVIDRO",
+     "type": "parede",
+     "x": 892,
+     "y": 304,
+     "width": 22,
+     "height": 12,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 62,
+     "name": "Estante",
+     "type": "parede",
+     "x": 84,
+     "y": 183,
+     "width": 32,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 63,
+     "name": "Totem NVIDRO",
+     "type": "parede",
+     "x": 88,
+     "y": 265,
+     "width": 22,
+     "height": 12,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 64,
+     "name": "Estante",
+     "type": "parede",
+     "x": 84,
+     "y": 296,
+     "width": 32,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 65,
+     "name": "Totem NVIDRO",
+     "type": "parede",
+     "x": 88,
+     "y": 378,
+     "width": 22,
+     "height": 12,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 66,
+     "name": "Estante",
+     "type": "parede",
+     "x": 84,
+     "y": 457,
+     "width": 32,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 67,
+     "name": "Gaveteiro",
+     "type": "parede",
+     "x": 404,
+     "y": 301,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 68,
+     "name": "Estante",
+     "type": "parede",
+     "x": 404,
+     "y": 451,
+     "width": 32,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 69,
+     "name": "Totem NVIDRO",
+     "type": "parede",
+     "x": 138,
+     "y": 504,
+     "width": 22,
+     "height": 12,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 70,
+     "name": "Vaso",
+     "type": "parede",
+     "x": 166,
+     "y": 476,
+     "width": 32,
+     "height": 28,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 71,
+     "name": "Poltrona",
+     "type": "parede",
+     "x": 221,
+     "y": 496,
+     "width": 22,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 72,
+     "name": "Totem NVIDRO",
+     "type": "parede",
+     "x": 254,
+     "y": 504,
+     "width": 22,
+     "height": 12,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 73,
+     "name": "Vaso",
+     "type": "parede",
+     "x": 282,
+     "y": 476,
+     "width": 32,
+     "height": 28,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 74,
+     "name": "Poltrona",
+     "type": "parede",
+     "x": 337,
+     "y": 496,
+     "width": 22,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 75,
+     "name": "Totem NVIDRO",
+     "type": "parede",
+     "x": 370,
+     "y": 504,
+     "width": 22,
+     "height": 12,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 76,
+     "name": "Gaveteiro",
+     "type": "parede",
+     "x": 1484,
+     "y": 93,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 77,
+     "name": "Rack de GPUs",
+     "type": "parede",
+     "x": 1482,
+     "y": 164,
+     "width": 34,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 78,
+     "name": "Rack de GPUs",
+     "type": "parede",
+     "x": 1482,
+     "y": 232,
+     "width": 34,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 79,
+     "name": "Gaveteiro",
+     "type": "parede",
+     "x": 1484,
+     "y": 385,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 80,
+     "name": "Lixeira",
+     "type": "parede",
+     "x": 1175,
+     "y": 495,
+     "width": 14,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 81,
+     "name": "Rack de GPUs",
+     "type": "parede",
+     "x": 1312,
+     "y": 452,
+     "width": 34,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 82,
+     "name": "Rack de GPUs",
+     "type": "parede",
+     "x": 1364,
+     "y": 452,
+     "width": 34,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 83,
+     "name": "Lixeira",
+     "type": "parede",
+     "x": 1423,
+     "y": 495,
+     "width": 18,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 84,
+     "name": "Vitrine de GPU",
+     "type": "parede",
+     "x": 86,
+     "y": 586,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 85,
+     "name": "Vitrine de GPU",
+     "type": "parede",
+     "x": 144,
+     "y": 586,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 86,
+     "name": "Candelabro",
+     "type": "parede",
+     "x": 202,
+     "y": 601,
+     "width": 32,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 87,
+     "name": "Vitrine de GPU",
+     "type": "parede",
+     "x": 444,
+     "y": 586,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 88,
+     "name": "Vitrine de GPU",
+     "type": "parede",
+     "x": 502,
+     "y": 586,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 89,
+     "name": "Candelabro",
+     "type": "parede",
+     "x": 560,
+     "y": 601,
+     "width": 32,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 90,
+     "name": "Vaso",
+     "type": "parede",
+     "x": 84,
+     "y": 688,
+     "width": 32,
+     "height": 28,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 91,
+     "name": "Vitrine de GPU",
+     "type": "parede",
+     "x": 84,
+     "y": 754,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 92,
+     "name": "Vaso",
+     "type": "parede",
+     "x": 84,
+     "y": 844,
+     "width": 32,
+     "height": 28,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 93,
+     "name": "Candelabro",
+     "type": "parede",
+     "x": 86,
+     "y": 1049,
+     "width": 32,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 94,
+     "name": "Vitrine de GPU",
+     "type": "parede",
+     "x": 136,
+     "y": 1046,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 95,
+     "name": "Vitrine de GPU",
+     "type": "parede",
+     "x": 194,
+     "y": 1046,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 96,
+     "name": "Candelabro",
+     "type": "parede",
+     "x": 412,
+     "y": 1049,
+     "width": 32,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 97,
+     "name": "Vitrine de GPU",
+     "type": "parede",
+     "x": 462,
+     "y": 1046,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 98,
+     "name": "Vitrine de GPU",
+     "type": "parede",
+     "x": 520,
+     "y": 1046,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 99,
+     "name": "Candelabro",
+     "type": "parede",
+     "x": 1004,
+     "y": 605,
+     "width": 32,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 100,
+     "name": "Gaveteiro",
+     "type": "parede",
+     "x": 1004,
+     "y": 641,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 101,
+     "name": "Candelabro",
+     "type": "parede",
+     "x": 1004,
+     "y": 941,
+     "width": 32,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 102,
+     "name": "Gaveteiro",
+     "type": "parede",
+     "x": 1004,
+     "y": 977,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 103,
+     "name": "Gaveteiro",
+     "type": "parede",
+     "x": 1484,
+     "y": 573,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 104,
+     "name": "Candelabro",
+     "type": "parede",
+     "x": 1484,
+     "y": 681,
+     "width": 32,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 105,
+     "name": "Gaveteiro",
+     "type": "parede",
+     "x": 1484,
+     "y": 717,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 106,
+     "name": "Candelabro",
+     "type": "parede",
+     "x": 1484,
+     "y": 825,
+     "width": 32,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 107,
+     "name": "Gaveteiro",
+     "type": "parede",
+     "x": 1484,
+     "y": 909,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 108,
+     "name": "Candelabro",
+     "type": "parede",
+     "x": 1484,
+     "y": 1017,
+     "width": 32,
+     "height": 20,
+     "rotation": 0,
+     "visible": true
+    }
+   ],
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "type": "objectgroup",
+   "id": 3,
+   "name": "esconderijos",
+   "draworder": "topdown",
+   "objects": [
+    {
+     "id": 109,
+     "name": "Mesa do CEO",
+     "type": "esconderijo",
+     "x": 704,
+     "y": 140,
+     "width": 192,
+     "height": 40,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "mesa"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "id": 110,
+     "name": "Estante do CEO",
+     "type": "esconderijo",
+     "x": 532,
+     "y": 107,
+     "width": 32,
+     "height": 30,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "armario"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.6
+      }
+     ]
+    },
+    {
+     "id": 111,
+     "name": "Mesa de reunião",
+     "type": "esconderijo",
+     "x": 218,
+     "y": 220,
+     "width": 80,
+     "height": 100,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "mesa"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 112,
+     "name": "Arquivo",
+     "type": "esconderijo",
+     "x": 400,
+     "y": 101,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "gaveta"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 113,
+     "name": "Mesa de vigilância",
+     "type": "esconderijo",
+     "x": 1267,
+     "y": 240,
+     "width": 58,
+     "height": 35,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "mesa"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 114,
+     "name": "Armário de chaves",
+     "type": "esconderijo",
+     "x": 1470,
+     "y": 305,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "armario"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 2.0
+      }
+     ]
+    },
+    {
+     "id": 115,
+     "name": "Vitrine de troféus",
+     "type": "esconderijo",
+     "x": 502,
+     "y": 941,
+     "width": 62,
+     "height": 75,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.6
+      }
+     ]
+    },
+    {
+     "id": 116,
+     "name": "Porta do cofre",
+     "type": "esconderijo",
+     "x": 1160,
+     "y": 620,
+     "width": 200,
+     "height": 180,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "cofre"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 4.0
+      }
+     ]
+    },
+    {
+     "id": 117,
+     "name": "Baú de ouro",
+     "type": "esconderijo",
+     "x": 1390,
+     "y": 860,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "caixa"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 2.5
+      }
+     ]
+    },
+    {
+     "id": 118,
+     "name": "Rack de GPUs",
+     "type": "esconderijo",
+     "x": 1312,
+     "y": 452,
+     "width": 34,
+     "height": 64,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.6
+      }
+     ]
+    },
+    {
+     "id": 119,
+     "name": "Gaveteiro",
+     "type": "esconderijo",
+     "x": 1004,
+     "y": 641,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "gaveta"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 120,
+     "name": "Gaveteiro",
+     "type": "esconderijo",
+     "x": 1484,
+     "y": 717,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "gaveta"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 121,
+     "name": "Totem NVIDRO",
+     "type": "esconderijo",
+     "x": 88,
+     "y": 265,
+     "width": 22,
+     "height": 12,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 122,
+     "name": "Vitrine de GPU",
+     "type": "esconderijo",
+     "x": 520,
+     "y": 1046,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.6
+      }
+     ]
+    },
+    {
+     "id": 123,
+     "name": "Vitrine de GPU",
+     "type": "esconderijo",
+     "x": 86,
+     "y": 586,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.6
+      }
+     ]
+    },
+    {
+     "id": 124,
+     "name": "Totem NVIDRO",
+     "type": "esconderijo",
+     "x": 138,
+     "y": 504,
+     "width": 22,
+     "height": 12,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 125,
+     "name": "Baú de ouro",
+     "type": "esconderijo",
+     "x": 1100,
+     "y": 860,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "caixa"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 2.5
+      }
+     ]
+    },
+    {
+     "id": 126,
+     "name": "Gaveteiro",
+     "type": "esconderijo",
+     "x": 1004,
+     "y": 977,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "gaveta"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 127,
+     "name": "Mesa de vigilância",
+     "type": "esconderijo",
+     "x": 1203,
+     "y": 240,
+     "width": 58,
+     "height": 35,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "mesa"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 128,
+     "name": "Gaveteiro",
+     "type": "esconderijo",
+     "x": 1484,
+     "y": 573,
+     "width": 32,
+     "height": 67,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "gaveta"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 129,
+     "name": "Rack de GPUs",
+     "type": "esconderijo",
+     "x": 1364,
+     "y": 452,
+     "width": 34,
+     "height": 64,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.6
+      }
+     ]
+    },
+    {
+     "id": 130,
+     "name": "Baú de ouro",
+     "type": "esconderijo",
+     "x": 1030,
+     "y": 860,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "caixa"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 2.5
+      }
+     ]
+    },
+    {
+     "id": 131,
+     "name": "Vitrine de GPU",
+     "type": "esconderijo",
+     "x": 462,
+     "y": 1046,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.6
+      }
+     ]
+    },
+    {
+     "id": 132,
+     "name": "Totem NVIDRO",
+     "type": "esconderijo",
+     "x": 892,
+     "y": 304,
+     "width": 22,
+     "height": 12,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 133,
+     "name": "Totem NVIDRO",
+     "type": "esconderijo",
+     "x": 254,
+     "y": 504,
+     "width": 22,
+     "height": 12,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 134,
+     "name": "Totem NVIDRO",
+     "type": "esconderijo",
+     "x": 88,
+     "y": 378,
+     "width": 22,
+     "height": 12,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.2
+      }
+     ]
+    },
+    {
+     "id": 135,
+     "name": "Vitrine de GPU",
+     "type": "esconderijo",
+     "x": 194,
+     "y": 1046,
+     "width": 40,
+     "height": 30,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.6
+      }
+     ]
+    },
+    {
+     "id": 136,
+     "name": "Rack de GPUs",
+     "type": "esconderijo",
+     "x": 1482,
+     "y": 232,
+     "width": 34,
+     "height": 64,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.6
+      }
+     ]
+    },
+    {
+     "id": 137,
+     "name": "Estante",
+     "type": "esconderijo",
+     "x": 1040,
+     "y": 107,
+     "width": 32,
+     "height": 30,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "armario"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.6
+      }
+     ]
+    },
+    {
+     "id": 138,
+     "name": "Rack de GPUs",
+     "type": "esconderijo",
+     "x": 1482,
+     "y": 164,
+     "width": 34,
+     "height": 64,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "movel"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.6
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "type": "objectgroup",
+   "id": 4,
+   "name": "itens",
+   "draworder": "topdown",
+   "objects": [
+    {
+     "id": 139,
+     "name": "item",
+     "type": "item_livre",
+     "x": 1296,
+     "y": 1011,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 140,
+     "name": "item",
+     "type": "item_livre",
+     "x": 1138,
+     "y": 972,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 141,
+     "name": "item",
+     "type": "item_livre",
+     "x": 1354,
+     "y": 964,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true
+    }
+   ],
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "type": "objectgroup",
+   "id": 5,
+   "name": "cameras",
+   "draworder": "topdown",
+   "objects": [
+    {
+     "id": 142,
+     "name": "camera",
+     "type": "camera",
+     "x": 650,
+     "y": 400,
+     "width": 300,
+     "height": 300,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "intervalo",
+       "type": "float",
+       "value": 2.5
+      },
+      {
+       "name": "cam_x",
+       "type": "int",
+       "value": 800
+      },
+      {
+       "name": "cam_y",
+       "type": "int",
+       "value": 380
+      }
+     ]
+    },
+    {
+     "id": 143,
+     "name": "camera",
+     "type": "camera",
+     "x": 1170,
+     "y": 330,
+     "width": 340,
+     "height": 180,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "intervalo",
+       "type": "float",
+       "value": 3.0
+      },
+      {
+       "name": "cam_x",
+       "type": "int",
+       "value": 1340
+      },
+      {
+       "name": "cam_y",
+       "type": "int",
+       "value": 330
+      }
+     ]
+    },
+    {
+     "id": 144,
+     "name": "camera",
+     "type": "camera",
+     "x": 1010,
+     "y": 840,
+     "width": 500,
+     "height": 230,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "intervalo",
+       "type": "float",
+       "value": 3.0
+      },
+      {
+       "name": "cam_x",
+       "type": "int",
+       "value": 1260
+      },
+      {
+       "name": "cam_y",
+       "type": "int",
+       "value": 830
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "type": "objectgroup",
+   "id": 6,
+   "name": "patrulhas",
+   "draworder": "topdown",
+   "objects": [
+    {
+     "id": 145,
+     "name": "seguranca",
+     "type": "patrulha",
+     "x": 800,
+     "y": 380,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "quem",
+       "type": "string",
+       "value": "seguranca"
+      }
+     ],
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 380
+      }
+     ]
+    },
+    {
+     "id": 146,
+     "name": "jesen",
+     "type": "patrulha",
+     "x": 560,
+     "y": 230,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "quem",
+       "type": "string",
+       "value": "jesen"
+      }
+     ],
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 480,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 147,
+     "name": "robo",
+     "type": "patrulha",
+     "x": 140,
+     "y": 900,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "quem",
+       "type": "string",
+       "value": "robo"
+      }
+     ],
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 420,
+       "y": 0
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "type": "objectgroup",
+   "id": 7,
+   "name": "salas",
+   "draworder": "topdown",
+   "objects": [
+    {
+     "id": 148,
+     "name": "Escritório Do Ceo",
+     "type": "sala",
+     "x": 480,
+     "y": 80,
+     "width": 640,
+     "height": 240,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 149,
+     "name": "Reuniões Secretas",
+     "type": "sala",
+     "x": 80,
+     "y": 80,
+     "width": 360,
+     "height": 440,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 150,
+     "name": "Segurança",
+     "type": "sala",
+     "x": 1160,
+     "y": 80,
+     "width": 360,
+     "height": 440,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 151,
+     "name": "Corredor 1",
+     "type": "sala",
+     "x": 640,
+     "y": 360,
+     "width": 320,
+     "height": 720,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 152,
+     "name": "Hall Da Fama Das Gpus",
+     "type": "sala",
+     "x": 80,
+     "y": 560,
+     "width": 520,
+     "height": 520,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 153,
+     "name": "Cofre-Mestre",
+     "type": "sala",
+     "x": 1000,
+     "y": 560,
+     "width": 520,
+     "height": 520,
+     "rotation": 0,
+     "visible": true
+    }
+   ],
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "type": "objectgroup",
+   "id": 8,
+   "name": "marcadores",
+   "draworder": "topdown",
+   "objects": [
+    {
+     "id": 154,
+     "name": "elevador",
+     "type": "elevador",
+     "x": 760,
+     "y": 1030,
+     "width": 80,
+     "height": 48,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "visual",
+       "type": "string",
+       "value": "porta"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "tilesets": [],
+ "nextlayerid": 9,
+ "nextobjectid": 155,
+ "properties": [
+  {
+   "name": "andar",
+   "type": "string",
+   "value": "Andar 5 · Escritório do CEO"
+  },
+  {
+   "name": "mansao",
+   "type": "string",
+   "value": "VERDIA"
+  }
+ ]
+}
