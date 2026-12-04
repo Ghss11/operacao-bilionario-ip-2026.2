@@ -1,0 +1,1815 @@
+{
+ "type": "map",
+ "version": "1.10",
+ "orientation": "orthogonal",
+ "renderorder": "right-down",
+ "width": 50,
+ "height": 36,
+ "tilewidth": 32,
+ "tileheight": 32,
+ "infinite": false,
+ "nextobjectid": 132,
+ "nextlayerid": 2,
+ "properties": [
+  {
+   "name": "mansao",
+   "type": "string",
+   "value": "Mansão do Jesen (NVidro)"
+  },
+  {
+   "name": "andar",
+   "type": "string",
+   "value": "3º andar · Diretoria"
+  }
+ ],
+ "layers": [
+  {
+   "type": "objectgroup",
+   "id": 1,
+   "name": "objetos",
+   "visible": true,
+   "opacity": 1,
+   "x": 0,
+   "y": 0,
+   "draworder": "topdown",
+   "objects": [
+    {
+     "id": 1,
+     "name": "",
+     "type": "parede",
+     "x": 52,
+     "y": 1084,
+     "width": 580,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 2,
+     "name": "",
+     "type": "parede",
+     "x": 608,
+     "y": 328,
+     "width": 152,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 3,
+     "name": "",
+     "type": "parede",
+     "x": 840,
+     "y": 328,
+     "width": 152,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 4,
+     "name": "",
+     "type": "parede",
+     "x": 1128,
+     "y": 12,
+     "width": 24,
+     "height": 148,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 5,
+     "name": "",
+     "type": "parede",
+     "x": 1128,
+     "y": 240,
+     "width": 24,
+     "height": 112,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 6,
+     "name": "",
+     "type": "parede",
+     "x": 52,
+     "y": 12,
+     "width": 24,
+     "height": 540,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 7,
+     "name": "",
+     "type": "parede",
+     "x": 448,
+     "y": 12,
+     "width": 704,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 8,
+     "name": "",
+     "type": "parede",
+     "x": 52,
+     "y": 12,
+     "width": 420,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 9,
+     "name": "",
+     "type": "parede",
+     "x": 968,
+     "y": 528,
+     "width": 24,
+     "height": 232,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 10,
+     "name": "",
+     "type": "parede",
+     "x": 968,
+     "y": 840,
+     "width": 24,
+     "height": 268,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 11,
+     "name": "",
+     "type": "parede",
+     "x": 448,
+     "y": 328,
+     "width": 312,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 12,
+     "name": "",
+     "type": "parede",
+     "x": 840,
+     "y": 328,
+     "width": 312,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 13,
+     "name": "",
+     "type": "parede",
+     "x": 608,
+     "y": 1084,
+     "width": 384,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 14,
+     "name": "",
+     "type": "parede",
+     "x": 608,
+     "y": 528,
+     "width": 24,
+     "height": 232,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 15,
+     "name": "",
+     "type": "parede",
+     "x": 608,
+     "y": 840,
+     "width": 24,
+     "height": 268,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 16,
+     "name": "",
+     "type": "parede",
+     "x": 52,
+     "y": 528,
+     "width": 24,
+     "height": 580,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 17,
+     "name": "",
+     "type": "parede",
+     "x": 1128,
+     "y": 12,
+     "width": 24,
+     "height": 148,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 18,
+     "name": "",
+     "type": "parede",
+     "x": 1128,
+     "y": 240,
+     "width": 24,
+     "height": 312,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 19,
+     "name": "",
+     "type": "parede",
+     "x": 448,
+     "y": 12,
+     "width": 24,
+     "height": 148,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 20,
+     "name": "",
+     "type": "parede",
+     "x": 448,
+     "y": 240,
+     "width": 24,
+     "height": 112,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 21,
+     "name": "",
+     "type": "parede",
+     "x": 968,
+     "y": 528,
+     "width": 580,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 22,
+     "name": "",
+     "type": "parede",
+     "x": 1128,
+     "y": 12,
+     "width": 420,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 23,
+     "name": "",
+     "type": "parede",
+     "x": 52,
+     "y": 528,
+     "width": 420,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 24,
+     "name": "",
+     "type": "parede",
+     "x": 968,
+     "y": 1084,
+     "width": 580,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 25,
+     "name": "",
+     "type": "parede",
+     "x": 1524,
+     "y": 12,
+     "width": 24,
+     "height": 540,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 26,
+     "name": "",
+     "type": "parede",
+     "x": 1128,
+     "y": 528,
+     "width": 420,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 27,
+     "name": "",
+     "type": "parede",
+     "x": 1524,
+     "y": 528,
+     "width": 24,
+     "height": 580,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 28,
+     "name": "",
+     "type": "parede",
+     "x": 608,
+     "y": 328,
+     "width": 24,
+     "height": 432,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 29,
+     "name": "",
+     "type": "parede",
+     "x": 608,
+     "y": 840,
+     "width": 24,
+     "height": 268,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 30,
+     "name": "",
+     "type": "parede",
+     "x": 52,
+     "y": 528,
+     "width": 580,
+     "height": 24,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 31,
+     "name": "",
+     "type": "parede",
+     "x": 968,
+     "y": 328,
+     "width": 24,
+     "height": 432,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 32,
+     "name": "",
+     "type": "parede",
+     "x": 968,
+     "y": 840,
+     "width": 24,
+     "height": 268,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 33,
+     "name": "",
+     "type": "parede",
+     "x": 448,
+     "y": 12,
+     "width": 24,
+     "height": 148,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 34,
+     "name": "",
+     "type": "parede",
+     "x": 448,
+     "y": 240,
+     "width": 24,
+     "height": 312,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 35,
+     "name": "",
+     "type": "parede",
+     "x": 76,
+     "y": 36,
+     "width": 372,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 36,
+     "name": "",
+     "type": "parede",
+     "x": 472,
+     "y": 36,
+     "width": 656,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 37,
+     "name": "",
+     "type": "parede",
+     "x": 1152,
+     "y": 36,
+     "width": 372,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 38,
+     "name": "",
+     "type": "parede",
+     "x": 632,
+     "y": 352,
+     "width": 128,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 39,
+     "name": "",
+     "type": "parede",
+     "x": 840,
+     "y": 352,
+     "width": 128,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 40,
+     "name": "",
+     "type": "parede",
+     "x": 76,
+     "y": 552,
+     "width": 532,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 41,
+     "name": "",
+     "type": "parede",
+     "x": 992,
+     "y": 552,
+     "width": 532,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 42,
+     "name": "",
+     "type": "parede",
+     "x": 96,
+     "y": 116,
+     "width": 58,
+     "height": 52,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 43,
+     "name": "",
+     "type": "parede",
+     "x": 80,
+     "y": 172,
+     "width": 30,
+     "height": 86,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 44,
+     "name": "",
+     "type": "parede",
+     "x": 80,
+     "y": 320,
+     "width": 30,
+     "height": 86,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 45,
+     "name": "",
+     "type": "parede",
+     "x": 84,
+     "y": 266,
+     "width": 22,
+     "height": 48,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 46,
+     "name": "",
+     "type": "parede",
+     "x": 396,
+     "y": 300,
+     "width": 46,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 47,
+     "name": "",
+     "type": "parede",
+     "x": 396,
+     "y": 120,
+     "width": 46,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 48,
+     "name": "",
+     "type": "parede",
+     "x": 176,
+     "y": 236,
+     "width": 168,
+     "height": 92,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 49,
+     "name": "",
+     "type": "parede",
+     "x": 82,
+     "y": 462,
+     "width": 40,
+     "height": 58,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 50,
+     "name": "",
+     "type": "parede",
+     "x": 139,
+     "y": 460,
+     "width": 22,
+     "height": 56,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 51,
+     "name": "",
+     "type": "parede",
+     "x": 255,
+     "y": 460,
+     "width": 22,
+     "height": 56,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 52,
+     "name": "",
+     "type": "parede",
+     "x": 371,
+     "y": 460,
+     "width": 22,
+     "height": 56,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 53,
+     "name": "",
+     "type": "parede",
+     "x": 408,
+     "y": 462,
+     "width": 34,
+     "height": 58,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 54,
+     "name": "",
+     "type": "parede",
+     "x": 490,
+     "y": 112,
+     "width": 76,
+     "height": 52,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 55,
+     "name": "",
+     "type": "parede",
+     "x": 560,
+     "y": 254,
+     "width": 100,
+     "height": 48,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 56,
+     "name": "",
+     "type": "parede",
+     "x": 940,
+     "y": 254,
+     "width": 100,
+     "height": 48,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 57,
+     "name": "",
+     "type": "parede",
+     "x": 680,
+     "y": 262,
+     "width": 50,
+     "height": 40,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 58,
+     "name": "",
+     "type": "parede",
+     "x": 889,
+     "y": 248,
+     "width": 22,
+     "height": 60,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 59,
+     "name": "",
+     "type": "parede",
+     "x": 1036,
+     "y": 112,
+     "width": 76,
+     "height": 52,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 60,
+     "name": "",
+     "type": "parede",
+     "x": 680,
+     "y": 140,
+     "width": 240,
+     "height": 74,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 61,
+     "name": "",
+     "type": "parede",
+     "x": 1186,
+     "y": 116,
+     "width": 286,
+     "height": 54,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 62,
+     "name": "",
+     "type": "parede",
+     "x": 1478,
+     "y": 244,
+     "width": 40,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 63,
+     "name": "",
+     "type": "parede",
+     "x": 1474,
+     "y": 396,
+     "width": 46,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 64,
+     "name": "",
+     "type": "parede",
+     "x": 1310,
+     "y": 452,
+     "width": 38,
+     "height": 70,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 65,
+     "name": "",
+     "type": "parede",
+     "x": 1360,
+     "y": 452,
+     "width": 38,
+     "height": 70,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 66,
+     "name": "",
+     "type": "parede",
+     "x": 1478,
+     "y": 172,
+     "width": 40,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 67,
+     "name": "",
+     "type": "parede",
+     "x": 1474,
+     "y": 320,
+     "width": 46,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 68,
+     "name": "",
+     "type": "parede",
+     "x": 1196,
+     "y": 232,
+     "width": 192,
+     "height": 42,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 69,
+     "name": "",
+     "type": "parede",
+     "x": 654,
+     "y": 450,
+     "width": 34,
+     "height": 84,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 70,
+     "name": "",
+     "type": "parede",
+     "x": 912,
+     "y": 450,
+     "width": 34,
+     "height": 84,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 71,
+     "name": "",
+     "type": "parede",
+     "x": 654,
+     "y": 640,
+     "width": 34,
+     "height": 84,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 72,
+     "name": "",
+     "type": "parede",
+     "x": 912,
+     "y": 640,
+     "width": 34,
+     "height": 84,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 73,
+     "name": "",
+     "type": "parede",
+     "x": 654,
+     "y": 830,
+     "width": 34,
+     "height": 84,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 74,
+     "name": "",
+     "type": "parede",
+     "x": 912,
+     "y": 830,
+     "width": 34,
+     "height": 84,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 75,
+     "name": "",
+     "type": "parede",
+     "x": 150,
+     "y": 632,
+     "width": 44,
+     "height": 58,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 76,
+     "name": "",
+     "type": "parede",
+     "x": 460,
+     "y": 632,
+     "width": 44,
+     "height": 58,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 77,
+     "name": "",
+     "type": "parede",
+     "x": 522,
+     "y": 632,
+     "width": 44,
+     "height": 58,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 78,
+     "name": "",
+     "type": "parede",
+     "x": 126,
+     "y": 712,
+     "width": 60,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 79,
+     "name": "",
+     "type": "parede",
+     "x": 500,
+     "y": 712,
+     "width": 60,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 80,
+     "name": "",
+     "type": "parede",
+     "x": 126,
+     "y": 930,
+     "width": 60,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 81,
+     "name": "",
+     "type": "parede",
+     "x": 140,
+     "y": 1016,
+     "width": 44,
+     "height": 58,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 82,
+     "name": "",
+     "type": "parede",
+     "x": 196,
+     "y": 1016,
+     "width": 44,
+     "height": 58,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 83,
+     "name": "",
+     "type": "parede",
+     "x": 466,
+     "y": 1016,
+     "width": 44,
+     "height": 58,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 84,
+     "name": "",
+     "type": "parede",
+     "x": 88,
+     "y": 632,
+     "width": 44,
+     "height": 58,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 85,
+     "name": "",
+     "type": "parede",
+     "x": 500,
+     "y": 930,
+     "width": 60,
+     "height": 64,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 86,
+     "name": "",
+     "type": "parede",
+     "x": 307,
+     "y": 790,
+     "width": 68,
+     "height": 70,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 87,
+     "name": "",
+     "type": "parede",
+     "x": 522,
+     "y": 1016,
+     "width": 44,
+     "height": 58,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 88,
+     "name": "",
+     "type": "parede",
+     "x": 1160,
+     "y": 636,
+     "width": 200,
+     "height": 180,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 89,
+     "name": "",
+     "type": "parede",
+     "x": 1472,
+     "y": 650,
+     "width": 46,
+     "height": 62,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 90,
+     "name": "",
+     "type": "parede",
+     "x": 1472,
+     "y": 930,
+     "width": 46,
+     "height": 62,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 91,
+     "name": "",
+     "type": "parede",
+     "x": 1004,
+     "y": 650,
+     "width": 46,
+     "height": 62,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 92,
+     "name": "",
+     "type": "parede",
+     "x": 1004,
+     "y": 950,
+     "width": 46,
+     "height": 62,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 93,
+     "name": "",
+     "type": "parede",
+     "x": 1036,
+     "y": 860,
+     "width": 42,
+     "height": 34,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 94,
+     "name": "",
+     "type": "parede",
+     "x": 1330,
+     "y": 860,
+     "width": 42,
+     "height": 34,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 95,
+     "name": "",
+     "type": "parede",
+     "x": 1386,
+     "y": 860,
+     "width": 42,
+     "height": 34,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 96,
+     "name": "",
+     "type": "parede",
+     "x": 1472,
+     "y": 790,
+     "width": 46,
+     "height": 62,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 97,
+     "name": "",
+     "type": "parede",
+     "x": 1092,
+     "y": 860,
+     "width": 42,
+     "height": 34,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 98,
+     "name": "Reuniões secretas",
+     "type": "sala",
+     "x": 64,
+     "y": 24,
+     "width": 396,
+     "height": 516,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 99,
+     "name": "Escritório do CEO",
+     "type": "sala",
+     "x": 460,
+     "y": 24,
+     "width": 680,
+     "height": 316,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 100,
+     "name": "Segurança",
+     "type": "sala",
+     "x": 1140,
+     "y": 24,
+     "width": 396,
+     "height": 516,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 101,
+     "name": "Hall da diretoria",
+     "type": "sala",
+     "x": 620,
+     "y": 340,
+     "width": 360,
+     "height": 756,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 102,
+     "name": "Hall da fama das GPUs",
+     "type": "sala",
+     "x": 64,
+     "y": 540,
+     "width": 556,
+     "height": 556,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 103,
+     "name": "Cofre-mestre",
+     "type": "sala",
+     "x": 980,
+     "y": 540,
+     "width": 556,
+     "height": 556,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 104,
+     "name": "Copiadora",
+     "type": "esconderijo",
+     "x": 96,
+     "y": 116,
+     "width": 58,
+     "height": 52,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "eletronico"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.5
+      }
+     ]
+    },
+    {
+     "id": 105,
+     "name": "Arquivo secreto",
+     "type": "esconderijo",
+     "x": 396,
+     "y": 120,
+     "width": 46,
+     "height": 64,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "gaveta"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "id": 106,
+     "name": "Mesa CONFIDENCIAL",
+     "type": "esconderijo",
+     "x": 176,
+     "y": 236,
+     "width": 168,
+     "height": 92,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "gaveta"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "id": 107,
+     "name": "Estante dos fundos",
+     "type": "esconderijo",
+     "x": 82,
+     "y": 462,
+     "width": 40,
+     "height": 58,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "armario"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.5
+      }
+     ]
+    },
+    {
+     "id": 108,
+     "name": "Estante do CEO",
+     "type": "esconderijo",
+     "x": 1036,
+     "y": 112,
+     "width": 76,
+     "height": 52,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "armario"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.5
+      }
+     ]
+    },
+    {
+     "id": 109,
+     "name": "Gaveta da mesa do CEO",
+     "type": "esconderijo",
+     "x": 680,
+     "y": 140,
+     "width": 240,
+     "height": 74,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "gaveta"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "id": 110,
+     "name": "Rack da segurança",
+     "type": "esconderijo",
+     "x": 1478,
+     "y": 172,
+     "width": 40,
+     "height": 64,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "eletronico"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.5
+      }
+     ]
+    },
+    {
+     "id": 111,
+     "name": "Arquivo de gravações",
+     "type": "esconderijo",
+     "x": 1474,
+     "y": 320,
+     "width": 46,
+     "height": 64,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "gaveta"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "id": 112,
+     "name": "Computadores da segurança",
+     "type": "esconderijo",
+     "x": 1196,
+     "y": 232,
+     "width": 192,
+     "height": 42,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "eletronico"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.5
+      }
+     ]
+    },
+    {
+     "id": 113,
+     "name": "Vitrine da 1ª GPU",
+     "type": "esconderijo",
+     "x": 88,
+     "y": 632,
+     "width": 44,
+     "height": 58,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "armario"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.5
+      }
+     ]
+    },
+    {
+     "id": 114,
+     "name": "Estante de GPUs",
+     "type": "esconderijo",
+     "x": 500,
+     "y": 930,
+     "width": 60,
+     "height": 64,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "armario"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.5
+      }
+     ]
+    },
+    {
+     "id": 115,
+     "name": "GPU protótipo",
+     "type": "esconderijo",
+     "x": 307,
+     "y": 790,
+     "width": 68,
+     "height": 70,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "cofre"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 2.5
+      }
+     ]
+    },
+    {
+     "id": 116,
+     "name": "Vitrine dourada",
+     "type": "esconderijo",
+     "x": 522,
+     "y": 1016,
+     "width": 44,
+     "height": 58,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "armario"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.5
+      }
+     ]
+    },
+    {
+     "id": 117,
+     "name": "Cofre-mestre",
+     "type": "esconderijo",
+     "x": 1160,
+     "y": 636,
+     "width": 200,
+     "height": 180,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "cofre"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 2.5
+      }
+     ]
+    },
+    {
+     "id": 118,
+     "name": "Arquivo do cofre",
+     "type": "esconderijo",
+     "x": 1472,
+     "y": 790,
+     "width": 46,
+     "height": 62,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "gaveta"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "id": 119,
+     "name": "Baú de ouro",
+     "type": "esconderijo",
+     "x": 1092,
+     "y": 860,
+     "width": 42,
+     "height": 34,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "tipo",
+       "type": "string",
+       "value": "gaveta"
+      },
+      {
+       "name": "tempo_busca",
+       "type": "float",
+       "value": 1.0
+      }
+     ]
+    },
+    {
+     "id": 120,
+     "name": "",
+     "type": "item_livre",
+     "x": 244,
+     "y": 384,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 121,
+     "name": "",
+     "type": "item_livre",
+     "x": 784,
+     "y": 284,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 122,
+     "name": "",
+     "type": "item_livre",
+     "x": 324,
+     "y": 684,
+     "width": 32,
+     "height": 32,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 123,
+     "name": "Câmera 1",
+     "type": "camera",
+     "x": 660,
+     "y": 600,
+     "width": 280,
+     "height": 200,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "cam_x",
+       "type": "int",
+       "value": 968
+      },
+      {
+       "name": "cam_y",
+       "type": "int",
+       "value": 440
+      },
+      {
+       "name": "intervalo",
+       "type": "float",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "id": 124,
+     "name": "Câmera 2",
+     "type": "camera",
+     "x": 150,
+     "y": 780,
+     "width": 400,
+     "height": 120,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "cam_x",
+       "type": "int",
+       "value": 596
+      },
+      {
+       "name": "cam_y",
+       "type": "int",
+       "value": 700
+      },
+      {
+       "name": "intervalo",
+       "type": "float",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "id": 125,
+     "name": "Câmera 3",
+     "type": "camera",
+     "x": 1160,
+     "y": 840,
+     "width": 300,
+     "height": 80,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "cam_x",
+       "type": "int",
+       "value": 1512
+      },
+      {
+       "name": "cam_y",
+       "type": "int",
+       "value": 640
+      },
+      {
+       "name": "intervalo",
+       "type": "float",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "id": 126,
+     "name": "Câmera 4",
+     "type": "camera",
+     "x": 1190,
+     "y": 290,
+     "width": 300,
+     "height": 140,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "cam_x",
+       "type": "int",
+       "value": 1512
+      },
+      {
+       "name": "cam_y",
+       "type": "int",
+       "value": 150
+      },
+      {
+       "name": "intervalo",
+       "type": "float",
+       "value": 3.0
+      }
+     ]
+    },
+    {
+     "id": 127,
+     "name": "seguranca",
+     "type": "patrulha",
+     "x": 800,
+     "y": 440,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "quem",
+       "type": "string",
+       "value": "seguranca"
+      }
+     ],
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 0,
+       "y": 540
+      }
+     ]
+    },
+    {
+     "id": 128,
+     "name": "seguranca",
+     "type": "patrulha",
+     "x": 1100,
+     "y": 950,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "quem",
+       "type": "string",
+       "value": "seguranca"
+      }
+     ],
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 340,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 129,
+     "name": "esposa",
+     "type": "patrulha",
+     "x": 490,
+     "y": 232,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "quem",
+       "type": "string",
+       "value": "esposa"
+      }
+     ],
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 620,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 130,
+     "name": "jesen",
+     "type": "patrulha",
+     "x": 120,
+     "y": 420,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "quem",
+       "type": "string",
+       "value": "jesen"
+      }
+     ],
+     "polyline": [
+      {
+       "x": 0,
+       "y": 0
+      },
+      {
+       "x": 300,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "id": 131,
+     "name": "Escada",
+     "type": "elevador",
+     "x": 744,
+     "y": 1030,
+     "width": 112,
+     "height": 50,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "visual",
+       "type": "string",
+       "value": "escada"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
