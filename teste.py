@@ -9,6 +9,7 @@ from mapa import Andar
 from camera import Camera, CameraSala
 from transiçao import Transicao
 from depuraçao import desenhar_colisores
+from personagens import FolhaSprites, Jogadora
 FASES = {
     "fase1": {"mapas": ["braian_terreo", "braian_andar1", "braian_andar2"], "comeco": "braian_terreo"},
     "fase2": {"mapas": ["mita_terreo", "mita_andar1", "mita_andar2"], "comeco": "mita_terreo"},
@@ -35,7 +36,7 @@ def tipo_transicao(nome_fase, i_origem, i_destino, andar_origem):
 
 def carregar_fase(nome_fase):
         dados = FASES[nome_fase]
-        andares = [Andar("assets/mapas/" + m) for m in dados["mapas"]]
+        andares = [Andar("mapas/" + m) for m in dados["mapas"]]
         indice = dados["mapas"].index(dados["comeco"])
         return andares, indice
 
@@ -63,8 +64,8 @@ andares, indice = carregar_fase(ORDEM[pos_fase])
 andar, camera = ativar_andar(andares, indice)
 
 
-jogadora = pygame.Rect(400, 400, 30, 30)
-jogadora.center = ponto_de_entrada(andar)
+jogadora = Jogadora(0, 0, FolhaSprites("esposa_braian"))
+jogadora.rect.center = ponto_de_entrada(andar)
 fonte = pygame.font.Font(None, 28)
 rodando = True
 while rodando:
@@ -81,7 +82,7 @@ while rodando:
             if evento.key == pygame.K_F2:
                 pendente = ("fase", None)
                 transicao.iniciar("escada")
-            elif andar.elevador and jogadora.colliderect(andar.elevador):
+            elif andar.elevador and jogadora.rect.colliderect(andar.elevador):
                 if evento.key == pygame.K_e and indice < len(andares) - 1:
                     pendente = ("andar", indice + 1)
                     transicao.iniciar(tipo_transicao(ORDEM[pos_fase], indice, indice + 1, andar))
@@ -93,7 +94,7 @@ while rodando:
         if tipo == "andar":
             indice = valor
             andar, camera = ativar_andar(andares, indice)
-            jogadora.center = ponto_de_entrada(andar)
+            jogadora.rect.center = ponto_de_entrada(andar)
         else:   
             nova_pos = (pos_fase + 1) % len(ORDEM)
             novos, novo_indice = carregar_fase(ORDEM[nova_pos])
@@ -101,35 +102,23 @@ while rodando:
                 pos_fase = nova_pos
                 andares, indice = novos, novo_indice
                 andar, camera = ativar_andar(andares, indice)
-                jogadora.center = ponto_de_entrada(andar)
+                jogadora.rect.center = ponto_de_entrada(andar)
 
     if not transicao.ativa:
-        teclas = pygame.key.get_pressed()
-
-    if teclas[pygame.K_LEFT]:
-        jogadora.x -= 4
-    teclas = pygame.key.get_pressed()
-    if teclas[pygame.K_LEFT]:
-        jogadora.x -= 4
-    if teclas[pygame.K_RIGHT]:
-        jogadora.x += 4
-    if teclas[pygame.K_UP]:
-        jogadora.y -= 4
-    if teclas[pygame.K_DOWN]:
-        jogadora.y += 4
+        jogadora.mover(dt, pygame.key.get_pressed(), andar.paredes)
 
 
     camera.visao_total = depurar
-    camera.seguir(jogadora, dt)
-    camera.seguir(jogadora, dt)
+    camera.seguir(jogadora.rect, dt)
+    camera.seguir(jogadora.rect, dt)
 
     tela.fill((0, 0, 0))
     area = camera.desenhar(tela, andar.imagem)       
     if area:
         tela.set_clip(area)                          
-    pygame.draw.rect(tela, (255, 0, 0), camera.aplicar(jogadora))
+    jogadora.desenhar(tela, camera)
     if depurar:
-        desenhar_colisores(tela, camera, andar, ORDEM[pos_fase], jogadora, fonte_pequena)
+        desenhar_colisores(tela, camera, andar, ORDEM[pos_fase], jogadora.rect, fonte_pequena)
     area_elevador = camera.aplicar(andar.elevador) if andar.elevador else None
     transicao.desenhar(tela, area_elevador)
     tela.set_clip(None)

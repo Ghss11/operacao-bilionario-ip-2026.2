@@ -108,10 +108,15 @@ class Personagem:
             return 0
         return 1 + int(self.tempo_animacao * QUADROS_POR_SEGUNDO) % QUADROS_DE_ANDAR
 
-    def desenhar(self, tela, camera=(0, 0)):
+    def desenhar(self, tela, camera):
         imagem = self.folha.imagem(self.direcao, self.quadro)
-        posicao = imagem.get_rect(midbottom=(self.rect.centerx - camera[0],
-                                             self.rect.bottom + AJUSTE_PES - camera[1]))
+        escala = camera.escala
+        pes = camera.aplicar(self.rect)
+
+        tamanho = (round(imagem.get_width() * escala), round(imagem.get_height() * escala))
+        imagem = pygame.transform.scale(imagem, tamanho)
+
+        posicao = imagem.get_rect(midbottom=(pes.centerx, pes.bottom + round(AJUSTE_PES * escala)))
         tela.blit(imagem, posicao)
 
 
