@@ -8,7 +8,7 @@
  "tilewidth": 32,
  "tileheight": 32,
  "infinite": false,
- "nextobjectid": 102,
+ "nextobjectid": 104,
  "nextlayerid": 2,
  "properties": [
   {
@@ -182,7 +182,7 @@
      "type": "parede",
      "x": 25,
      "y": 725,
-     "width": 3,
+     "width": 95,
      "height": 20,
      "rotation": 0,
      "visible": true
@@ -191,9 +191,9 @@
      "id": 15,
      "name": "",
      "type": "parede",
-     "x": 120,
+     "x": 200,
      "y": 725,
-     "width": 428,
+     "width": 340,
      "height": 20,
      "rotation": 0,
      "visible": true
@@ -213,10 +213,10 @@
      "id": 17,
      "name": "",
      "type": "parede",
-     "x": 1110,
+     "x": 1055,
      "y": 440,
-     "width": 465,
-     "height": 15,
+     "width": 505,
+     "height": 50,
      "rotation": 0,
      "visible": true
     },
@@ -347,18 +347,30 @@
      "type": "parede",
      "x": 25,
      "y": 372,
-     "width": 523,
-     "height": 50,
+     "width": 377,
+     "height": 60,
      "rotation": 0,
      "visible": true
     },
     {
+     "id": 103,
+     "name": "",
+     "type": "parede",
+     "x": 482,
+     "y": 372,
+     "width": 66,
+     "height": 60,
+     "rotation": 0,
+     "visible": true
+    },
+
+    {
      "id": 30,
      "name": "",
      "type": "parede",
-     "x": 60,
+     "x": 45,
      "y": 438,
-     "width": 156,
+     "width": 230,
      "height": 42,
      "rotation": 0,
      "visible": true
@@ -424,7 +436,19 @@
      "type": "parede",
      "x": 25,
      "y": 747,
-     "width": 523,
+     "width": 95,
+     "height": 48,
+     "rotation": 0,
+     "visible": true
+    },
+
+    {
+     "id": 102,
+     "name": "",
+     "type": "parede",
+     "x": 200,
+     "y": 747,
+     "width": 340,
      "height": 48,
      "rotation": 0,
      "visible": true
@@ -667,7 +691,7 @@
      "x": 1055,
      "y": 747,
      "width": 147,
-     "height": 55,
+     "height": 45,
      "rotation": 0,
      "visible": true
     },
@@ -678,7 +702,7 @@
      "x": 1298,
      "y": 747,
      "width": 277,
-     "height": 55,
+     "height": 45,
      "rotation": 0,
      "visible": true
     },
