@@ -282,7 +282,7 @@
      "x": 790,
      "y": 25,
      "width": 60,
-     "height": 120,
+     "height": 170,
      "rotation": 0,
      "visible": true
     },
@@ -1231,10 +1231,10 @@
      "id": 76,
      "name": "Elevador",
      "type": "elevador",
-     "x": 792,
-     "y": 90,
-     "width": 56,
-     "height": 95,
+     "x": 790,
+     "y": 195,
+     "width": 60,
+     "height": 40,
      "rotation": 0,
      "visible": true,
      "properties": [
