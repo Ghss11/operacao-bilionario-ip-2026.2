@@ -8,7 +8,7 @@
  "tilewidth": 32,
  "tileheight": 32,
  "infinite": false,
- "nextobjectid": 103,
+ "nextobjectid": 99,
  "nextlayerid": 2,
  "properties": [
   {
@@ -95,29 +95,7 @@
      "x": 548,
      "y": 318,
      "width": 24,
-     "height": 230,
-     "rotation": 0,
-     "visible": true
-    },
-      {
-     "id": 99,
-     "name": "",
-     "type": "parede",
-     "x": 548,
-     "y": 630,
-     "width": 24,
-     "height": 260,
-     "rotation": 0,
-     "visible": true
-    },
-        {
-     "id": 100,
-     "name": "",
-     "type": "parede",
-     "x": 548,
-     "y": 975,
-     "width": 24,
-     "height": 150,
+     "height": 797,
      "rotation": 0,
      "visible": true
     },
@@ -139,18 +117,7 @@
      "x": 1030,
      "y": 316,
      "width": 25,
-     "height": 230,
-     "rotation": 0,
-     "visible": true
-    },
-    {
-     "id": 101,
-     "name": "",
-     "type": "parede",
-     "x": 1030,
-     "y": 616,
-     "width": 25,
-     "height": 275,
+     "height": 579,
      "rotation": 0,
      "visible": true
     },
@@ -215,7 +182,7 @@
      "type": "parede",
      "x": 1055,
      "y": 735,
-     "width":355,
+     "width": 520,
      "height": 12,
      "rotation": 0,
      "visible": true
@@ -224,10 +191,10 @@
      "id": 15,
      "name": "",
      "type": "parede",
-     "x": 1480,
-     "y": 735,
-     "width": 140,
-     "height": 12,
+     "x": 1055,
+     "y": 356,
+     "width": 5,
+     "height": 20,
      "rotation": 0,
      "visible": true
     },
@@ -235,9 +202,9 @@
      "id": 16,
      "name": "",
      "type": "parede",
-     "x": 1055,
+     "x": 1150,
      "y": 356,
-     "width": 520,
+     "width": 425,
      "height": 20,
      "rotation": 0,
      "visible": true
@@ -587,14 +554,13 @@
      "id": 48,
      "name": "",
      "type": "parede",
-     "x": 1055,
+     "x": 1150,
      "y": 376,
-     "width": 520,
+     "width": 425,
      "height": 62,
      "rotation": 0,
      "visible": true
     },
-
     {
      "id": 49,
      "name": "",
@@ -645,18 +611,7 @@
      "type": "parede",
      "x": 1055,
      "y": 747,
-     "width": 355,
-     "height": 72,
-     "rotation": 0,
-     "visible": true
-    },
-    {
-     "id": 102,
-     "name": "",
-     "type": "parede",
-     "x": 1480,
-     "y": 747,
-     "width": 140,
+     "width": 520,
      "height": 72,
      "rotation": 0,
      "visible": true
@@ -709,7 +664,7 @@
      "id": 58,
      "name": "",
      "type": "parede",
-     "x": 1422,
+     "x": 1400,
      "y": 1010,
      "width": 52,
      "height": 52,

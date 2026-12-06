@@ -8,7 +8,7 @@
  "tilewidth": 32,
  "tileheight": 32,
  "infinite": false,
- "nextobjectid": 132,
+ "nextobjectid": 131,
  "nextlayerid": 2,
  "properties": [
   {
@@ -418,22 +418,6 @@
      "rotation": 0,
      "visible": true
     },
-
-    {
-     "id": 131,
-     "name": "",
-     "type": "parede",
-     "x": 756,
-     "y": 36,
-     "width": 684,
-     "height": 38,
-     "rotation": 0,
-     "visible": true
-    },
-
-
-
-
     {
      "id": 36,
      "name": "",
