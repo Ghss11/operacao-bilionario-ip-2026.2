@@ -1,0 +1,63 @@
+from cmath import rect
+import json
+import pygame
+
+def ler_propriedades(obj):
+    return {p["name"]: p["value"] for p in obj.get("properties", [])}
+
+class Andar:
+    def __init__(self, caminho):
+        self.caminho = caminho
+        self.imagem = pygame.image.load(caminho + ".png").convert()
+        with open(caminho + ".tmj", encoding="utf-8") as arquivo:
+            mapa = json.load(arquivo)
+        
+        self.paredes = []
+        self.salas = []
+        self.itens_livres = []
+        self.esconderijos = []
+        self.cameras = []
+        self.patrulhas = []
+        self.elevador = None
+        self.visual_elevador = "porta"
+        self.entrega = None
+        props_mapa = ler_propriedades(mapa)
+        self.titulo = props_mapa.get("andar", "")
+        self.mansao = props_mapa.get("mansao", "")
+        self.inicio = None
+        for camada in mapa['layers']:
+            if camada['type'] != 'objectgroup':
+                continue
+            for obj in camada['objects']:
+                classe = obj.get('type') or obj.get('class', "")
+                rect = pygame.Rect(obj["x"], obj["y"], obj["width"], obj["height"])
+                props = ler_propriedades(obj)
+                if classe == "parede":
+                    self.paredes.append(rect)
+                elif classe == "sala":
+                    self.salas.append((obj["name"], rect))
+                elif classe == "item_livre":
+                    self.itens_livres.append(rect)
+                elif classe == "inicio":
+                    self.inicio = (obj["x"], obj["y"])
+                elif classe == "esconderijo":
+                    self.esconderijos.append({"nome": obj["name"], "rect": rect,"tipo": props.get("tipo", "gaveta"),"tempo_busca": props.get("tempo_busca", 1.0)})
+                elif classe == "camera":
+                    self.cameras.append({"rect": rect,"posicao": (props["cam_x"], props["cam_y"]),"intervalo": props.get("intervalo", 3.0)})
+                elif classe == "patrulha":
+                    pontos =[(obj["x"] + p["x"], obj["y"] + p["y"]) for p in obj["polyline"]]
+                    self.patrulhas.append({"quem": props.get("quem", "seguranca"), "pontos": pontos})
+                elif classe == "elevador":
+                    self.elevador = rect
+                    self.visual_elevador = props.get("visual", "porta")
+                elif classe == "entrega":
+                    self.entrega = rect
+
+
+    def patrulhas_da_fase(self, fase):
+        quem_nao = {"3a": "jesen", "3b": "esposa"}.get(fase)
+        resultado = []
+        for p in self.patrulhas:
+            if p["quem"] != quem_nao:
+                resultado.append(p)
+        return resultado        
