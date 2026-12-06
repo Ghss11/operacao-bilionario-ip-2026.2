@@ -168,3 +168,17 @@ FALAS = {
 DESCONFIANCA = {"camera": 18, "seguranca": 24, "marido": 18, "esposa": 26, "jesen": 26, "robo": 30}
 ALCANCE_VISAO = {"seguranca": 230, "marido": 200, "esposa": 230, "jesen": 230, "robo": 90}
 VELOCIDADE_NPC = {"seguranca": 75, "marido": 55, "esposa": 65, "jesen": 60, "robo": 95}
+
+# Créditos da tela inicial: (nome, o que fez). Troquem/completem com os nomes da equipe.
+CREDITOS = [
+    ("Josiel", "HUD, fases, sons e atalhos"),
+    ("Miguel", "Mapas e personagens"),
+    ("Gabriel", "Tela inicial e cenas"),
+    ("Integrante 4", "(preencher)"),
+    ("Integrante 5", "(preencher)"),
+    ("Integrante 6", "(preencher)"),
+]
+CREDITOS_EXTRAS = [
+    "Sprites e peças de cenário: Liberated Pixel Cup (LPC), CC-BY-SA - ver CREDITOS_LPC.txt",
+    "Música e efeitos sonoros: originais, feitos para o jogo",
+]
