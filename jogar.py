@@ -10,9 +10,13 @@
 # Rodar (na pasta do projeto):  python jogar.py
 #
 # Tela inicial: ↑ ↓ / mouse escolher · ENTER confirmar (Jogar, Opções, Créditos, Sair)
-# Na rua:      WASD/setas andar · E entrar na mansão · ESC volta para a tela inicial
+# Na rua:      WASD/setas andar · E entrar na mansão · ESC pausa
 # Na mansão:   WASD/setas · ESPAÇO revistar · E/Q elevador · E na caixa de correio: sair
-#              ESC volta para a rua (sem estrelas) · I tarefas · M som · F1 depurar · F4 imortal
+#              ESC/P pausa · I tarefas · M som · F1 depurar · F4 imortal
+# Mansões trancadas: a do Marcos só abre com 2 estrelas no Braian, a do Jesen com 2 no Marcos
+#              (ESTRELAS_PARA_LIBERAR em dados/dados_fases.py). O F2 da apresentação passa direto.
+# Telas: pausa, fase concluída (saiu pela caixa de correio), derrota (foi pega) e
+#        missão concluída (saiu das 3 mansões).
 # Apresentação: F2 entra na próxima mansão · F3 reinicia a mansão
 
 import json
@@ -23,12 +27,12 @@ import pygame
 
 import motor_fases as T
 from motor_fases import Testador, VAZIO, Jogadora, AnimacaoLPC
-from dados.dados_fases import MANSOES as MANSOES_DADOS, CREDITOS, CREDITOS_EXTRAS
+from dados.dados_fases import MANSOES as MANSOES_DADOS, CREDITOS, CREDITOS_EXTRAS, ESTRELAS_PARA_LIBERAR
 from mapa import Andar
 import hud as H
 from hud import HUD
 from sons import Sons
-from tela_inicial import TelaInicial, TelaOpcoes, TelaCreditos
+from tela_inicial import TelaArte, TelaOpcoes, TelaCreditos
 
 VELOCIDADE_UNICA = 1.4      # todas as mansões com a mesma dificuldade
 
@@ -59,7 +63,7 @@ ICONES = {
 # Mais de uma fase = a pessoa escolhe a personagem na porta.
 MANSOES = MANSOES_DADOS            # dados/dados_fases.py diz qual porta leva a qual fase
 SPRITE_RUA = "infiltrada"   # quem anda pela rua
-MENUS = ("titulo", "opcoes", "creditos")
+MENUS = ("titulo", "opcoes", "creditos", "pausa", "fase_concluida", "derrota", "missao_concluida")
 
 
 def fase_para_hud(fase):
@@ -93,6 +97,21 @@ def icone_no_chao(dados, cor, tipo):
     return _cache_chao[chave]
 
 
+def cadeado(tela, cx, cy, t=1.0):
+    """Cadeado dourado (mansão trancada)."""
+    w, h = int(16 * t), int(13 * t)
+    corpo = pygame.Rect(0, 0, w, h)
+    corpo.midtop = (cx, cy - int(2 * t))
+    alca = pygame.Rect(0, 0, int(11 * t), int(14 * t))
+    alca.midbottom = (cx, corpo.y + int(5 * t))
+    pygame.draw.ellipse(tela, (30, 30, 34), alca.inflate(4, 4), max(2, int(4 * t)))
+    pygame.draw.ellipse(tela, (200, 200, 210), alca, max(2, int(3 * t)))
+    pygame.draw.rect(tela, (30, 30, 34), corpo.inflate(4, 4), border_radius=int(3 * t))
+    pygame.draw.rect(tela, (240, 190, 50), corpo, border_radius=int(3 * t))
+    pygame.draw.circle(tela, (60, 40, 10), (cx, corpo.centery - 1), max(2, int(2 * t)))
+    pygame.draw.line(tela, (60, 40, 10), (cx, corpo.centery), (cx, corpo.centery + int(4 * t)), max(1, int(2 * t)))
+
+
 class TestadorComHUD(Testador):
     def __init__(self):
         self.hud = None
@@ -102,15 +121,32 @@ class TestadorComHUD(Testador):
         pygame.display.set_caption("Operação Bilionário")
         self.carregar_rua()
         self.tela_cheia = False
-        self.menu = TelaInicial()
+        self.concluidas = set()     # mansões de onde a jogadora já saiu pela caixa de correio
+        self.missao_mostrada = False
+        self.resultado = None
+        self.telas = {"titulo": TelaArte("inicial", esc="sair"), "pausa": TelaArte("pausa", esc="continuar"),
+                      "fase_concluida": TelaArte("fase_concluida"), "derrota": TelaArte("derrota"),
+                      "missao_concluida": TelaArte("missao_concluida")}
+        self.menu = self.telas["titulo"]
         self.opcoes = TelaOpcoes(self.menu)
         self.creditos = TelaCreditos(self.menu, CREDITOS, CREDITOS_EXTRAS)
+        self.telas["opcoes"], self.telas["creditos"] = self.opcoes, self.creditos
         self.ir_para_titulo()
 
     # ================================================================== TELA INICIAL
     def ir_para_titulo(self):
-        self.modo = "titulo"
+        self.abrir_tela("titulo")
         self.sons.iniciar_trilha()
+
+    def abrir_tela(self, nome):
+        self.modo = nome
+        tela = self.telas[nome]
+        if isinstance(tela, TelaArte):
+            tela.abrir()
+
+    def pausar(self):
+        self.modo_pausado = self.modo
+        self.abrir_tela("pausa")
 
     def acao_menu(self, acao):
         if acao is None:
@@ -119,24 +155,72 @@ class TestadorComHUD(Testador):
             self.sons.tocar("clique")
             return
         self.sons.tocar("atalho")
-        if self.modo == "titulo":
+        if acao == "sair" and self.modo != "opcoes":
+            self.rodando = False
+        elif acao == "menu":
+            self.ir_para_titulo()
+        elif self.modo == "titulo":
             if acao == "jogar":
                 self.ir_para_rua()
             elif acao == "opcoes":
-                self.modo = "opcoes"
+                self.abrir_opcoes("titulo")
             elif acao == "creditos":
                 self.modo = "creditos"
-            elif acao == "sair":
-                self.rodando = False
+        elif self.modo == "pausa":
+            if acao == "continuar":
+                self.modo = self.modo_pausado
+            elif acao == "opcoes":
+                self.abrir_opcoes("pausa")
         elif self.modo == "opcoes":
             if acao == "som":
                 self.sons.alternar_mudo()
             elif acao == "tela_cheia":
                 self.alternar_tela_cheia()
             elif acao == "voltar":
-                self.modo = "titulo"
+                self.modo = self.volta_opcoes
         elif self.modo == "creditos":
             self.modo = "titulo"
+        elif self.modo == "fase_concluida" and acao == "proxima":
+            self.proxima_mansao()
+        elif self.modo == "derrota" and acao == "tentar":
+            self.comecar_fase(self.indice_fase, self.porta_atual)
+        elif self.modo == "missao_concluida" and acao == "jogar_novamente":
+            self.melhores, self.concluidas, self.missao_mostrada = {}, set(), False
+            x, y = self.rua.inicio
+            self.jogadora_rua = Jogadora(x, y, self.anim_rua)
+            self.ir_para_rua()
+
+    def abrir_opcoes(self, de_onde):
+        self.volta_opcoes = de_onde
+        self.opcoes.menu = self.telas[de_onde]          # o fundo das opções é o da tela de onde veio
+        self.modo = "opcoes"
+
+    def proxima_porta(self, porta):
+        portas = list(MANSOES)
+        return portas[(portas.index(porta) + 1) % len(portas)]
+
+    def anterior(self, porta):
+        """A mansão que tranca esta (None para a primeira)."""
+        portas = list(MANSOES)
+        i = portas.index(porta)
+        return portas[i - 1] if i > 0 else None
+
+    def liberada(self, porta):
+        ant = self.anterior(porta)
+        return ant is None or self.estrelas_da_mansao(ant) >= ESTRELAS_PARA_LIBERAR
+
+    def aviso_trancada(self, porta):
+        return f"Trancada! Faça {ESTRELAS_PARA_LIBERAR} estrelas na {MANSOES[self.anterior(porta)]['titulo']}"
+
+    def proxima_mansao(self):
+        """Vai para a porta da próxima mansão (na do Jesen, abre a escolha de personagem)."""
+        porta = self.proxima_porta(self.porta_atual)
+        if not self.liberada(porta):                    # ainda trancada: volta na porta desta
+            self.ir_para_rua(self.porta_atual)
+            self.hud.avisar(self.aviso_trancada(porta), 4.0)
+            return
+        self.ir_para_rua(porta)
+        self.entrar(porta)
 
     def alternar_tela_cheia(self):
         self.tela_cheia = not self.tela_cheia
@@ -144,13 +228,54 @@ class TestadorComHUD(Testador):
         self.tela = pygame.display.set_mode((T.LARGURA, T.ALTURA), modo)
 
     def desenhar_menus(self):
-        if self.modo == "titulo":
-            self.menu.desenhar(self.tela)
-        elif self.modo == "opcoes":
+        if self.modo == "opcoes":
             self.opcoes.desenhar(self.tela, not self.sons.mudo, self.tela_cheia)
-        else:
+        elif self.modo == "creditos":
             self.creditos.desenhar(self.tela)
+        else:
+            self.telas[self.modo].desenhar(self.tela, dica=self.modo == "titulo")
+            if self.modo == "fase_concluida":
+                self.desenhar_placar()
+            elif self.modo == "missao_concluida":
+                self.desenhar_placar_final()
         pygame.display.flip()
+
+    def desenhar_placar(self):
+        """Na fase concluída: as estrelas, os itens e os pontos da mansão."""
+        r = self.resultado
+        caixa = pygame.Rect(873, 372, 326, 104)
+        H.painel(self.tela, caixa, 215, borda=(214, 26, 34, 255), raio=10)
+        H.fileira_estrelas(self.tela, caixa.centerx, caixa.y + 28, r["estrelas"], r=16)
+        linha = f"{r['achados']}/{r['total']} itens  ·  {r['pontos']} pontos"
+        img = self.fonte.render(linha, True, (255, 255, 255))
+        self.tela.blit(img, img.get_rect(midtop=(caixa.centerx, caixa.y + 54)))
+        if r.get("liberou"):
+            extra, cor = f"{r['liberou']} liberada!", (120, 255, 140)
+        elif r.get("trancada"):
+            extra, cor = f"{ESTRELAS_PARA_LIBERAR} estrelas abrem a {r['trancada']}", (255, 170, 160)
+        elif r["estrelas"] > r["recorde"]:
+            extra, cor = "Novo recorde!", (255, 215, 80)
+        elif r["estrelas"] < 3:
+            falta = H.itens_para_estrela(r["estrelas"] + 1, r["total"]) - r["achados"]
+            extra, cor = f"Faltaram {falta} itens para a próxima estrela", (200, 200, 214)
+        else:
+            extra, cor = "Mansão limpa!", (255, 215, 80)
+        img = self.fonte_peq.render(extra, True, cor)
+        self.tela.blit(img, img.get_rect(midtop=(caixa.centerx, caixa.y + 80)))
+
+    def desenhar_placar_final(self):
+        """Na missão concluída: o total de estrelas das 3 mansões."""
+        total = sum(self.melhores.values())
+        maximo = 3 * sum(len(m["fases"]) for m in MANSOES.values())
+        caixa = pygame.Rect(0, 0, 250, 72)
+        caixa.topright = (868, 618)
+        H.painel(self.tela, caixa, 215, borda=(255, 190, 40, 255), raio=10)
+        img = self.fonte_peq.render("ESTRELAS NA RUA", True, (255, 215, 80))
+        self.tela.blit(img, img.get_rect(midtop=(caixa.centerx, caixa.y + 10)))
+        img = self.fonte_grande.render(f"{total} / {maximo}", True, (255, 255, 255))
+        pos = img.get_rect(center=(caixa.centerx + 16, caixa.y + 47))
+        H.estrela_hud(self.tela, pos.left - 22, pos.centery, 14, True)
+        self.tela.blit(img, pos)
 
     # ================================================================== RUA
     def carregar_rua(self):
@@ -217,7 +342,9 @@ class TestadorComHUD(Testador):
         if self.modo == "rua":
             self.jogadora_rua.mover(dt, teclas, self.rua.paredes)
             p = self.porta_perto()
-            if p:
+            if p and not self.liberada(p["id"]):
+                self.hud.dica("E", self.aviso_trancada(p["id"]))
+            elif p:
                 n = self.estrelas_da_mansao(p["id"])
                 self.hud.dica("E", f"Entrar: {MANSOES[p['id']]['titulo']}  ({n}/3 estrelas)")
         self.hud.desconfianca = 0
@@ -230,18 +357,34 @@ class TestadorComHUD(Testador):
         self.tela.blit(self.rua.imagem, (-ox, -oy))
         for p in self.portas:                            # estrelas em cima de cada porta
             n = self.estrelas_da_mansao(p["id"])
-            cx, cy = p["rect"].centerx - ox, p["rect"].top - 150 - oy
+            cx, cy = p["rect"].centerx - ox, p["rect"].top - 100 - oy
             fundo = pygame.Rect(0, 0, 96, 30)
             fundo.center = (cx, cy)
-            H.painel(self.tela, fundo, 200, raio=15)
-            H.fileira_estrelas(self.tela, cx, cy, n, r=10)
+            if self.liberada(p["id"]):
+                H.painel(self.tela, fundo, 200, raio=15)
+                H.fileira_estrelas(self.tela, cx, cy, n, r=10)
+            else:                                        # trancada: cadeado na porta e o que falta
+                fundo.width = 190
+                fundo.center = (cx, cy)
+                H.painel(self.tela, fundo, 215, borda=(214, 26, 34, 255), raio=15)
+                cadeado(self.tela, fundo.x + 18, cy, 1.0)
+                ant = MANSOES[self.anterior(p["id"])]["titulo"].replace("Mansão do ", "")
+                img = self.fonte_peq.render(f"{ESTRELAS_PARA_LIBERAR}       no {ant}", True, (255, 255, 255))
+                pos = img.get_rect(midleft=(fundo.x + 36, cy + 1))
+                self.tela.blit(img, pos)
+                H.estrela_hud(self.tela, pos.x + 22, cy, 8, True)
+                porta = p["rect"].move(-ox, -oy)
+                veu = pygame.Surface((porta.width, 100), pygame.SRCALPHA)
+                veu.fill((0, 0, 0, 120))
+                self.tela.blit(veu, (porta.x, porta.y - 100))
+                cadeado(self.tela, porta.centerx, porta.y - 48, 1.8)
         self.jogadora_rua.desenhar(self.tela, (ox, oy))
         total = sum(self.melhores.values())
         maximo = 3 * sum(len(m["fases"]) for m in MANSOES.values())
         self.hud.desenhar_rua(self.tela, "Rua dos Bilionários", total, maximo)
         if self.modo == "escolha":
             self.desenhar_escolha()
-        self.texto("WASD andar · E entrar · F2 próxima mansão · M som · ESC menu",
+        self.texto("WASD andar · E entrar · F2 próxima mansão · M som · ESC pausa",
                    12, T.ALTURA - 24, (160, 165, 190), self.fonte_peq)
         pygame.display.flip()
 
@@ -321,11 +464,24 @@ class TestadorComHUD(Testador):
     def sair_da_mansao(self, pega=False):
         estrelas = 0 if pega else H.estrelas_por_itens(self.achados(), self.total_itens)
         recorde = self.melhores.get(self.indice_fase, 0)
+        proxima = self.proxima_porta(self.porta_atual)
+        tinha_proxima = self.liberada(proxima)
         self.melhores[self.indice_fase] = max(recorde, estrelas)
-        self.hud.mostrar_resultado(self.hud.titulo, estrelas, self.achados(), self.total_itens,
-                                   self.hud.pontos, recorde, pega)
-        self.modo = "resultado"
+        tem_proxima = self.liberada(proxima)
+        self.resultado = {"estrelas": estrelas, "achados": self.achados(), "total": self.total_itens,
+                          "pontos": self.hud.pontos, "recorde": recorde,
+                          "liberou": MANSOES[proxima]["titulo"] if tem_proxima and not tinha_proxima else None,
+                          "trancada": MANSOES[proxima]["titulo"] if not tem_proxima else None}
         self.sons.tocar("derrota" if pega else "vitoria")
+        if pega:
+            self.abrir_tela("derrota")
+            return
+        self.concluidas.add(self.porta_atual)
+        if len(self.concluidas) == len(MANSOES) and not self.missao_mostrada:
+            self.missao_mostrada = True                 # saiu das 3 mansões: fim da missão!
+            self.abrir_tela("missao_concluida")
+        else:
+            self.abrir_tela("fase_concluida")
 
     def usar_elevador(self, direcao):
         antes = self.transicao
@@ -377,16 +533,17 @@ class TestadorComHUD(Testador):
             elif e.type == pygame.KEYDOWN:
                 self.tecla(e.key)
             elif e.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN) and self.modo in MENUS:
-                tela = {"titulo": self.menu, "opcoes": self.opcoes, "creditos": self.creditos}[self.modo]
-                self.acao_menu(tela.mouse(e, self.tela))
+                self.acao_menu(self.telas[self.modo].mouse(e, self.tela))
 
     def tecla(self, k):
         if k == pygame.K_F11:
             self.alternar_tela_cheia()
             return
         if self.modo in MENUS:
-            tela = {"titulo": self.menu, "opcoes": self.opcoes, "creditos": self.creditos}[self.modo]
-            self.acao_menu(tela.tecla(k))
+            self.acao_menu(self.telas[self.modo].tecla(k))
+            return
+        if k in (pygame.K_ESCAPE, pygame.K_p) and self.modo in ("rua", "mansao"):
+            self.pausar()
             return
         if k == pygame.K_m:
             mudo = self.sons.alternar_mudo()
@@ -399,11 +556,12 @@ class TestadorComHUD(Testador):
             self.sons.tocar("atalho")
             return
         if self.modo == "rua":
-            if k == pygame.K_ESCAPE:
-                self.ir_para_titulo()
-            elif k == pygame.K_e:
+            if k == pygame.K_e:
                 p = self.porta_perto()
-                if p:
+                if p and not self.liberada(p["id"]):
+                    self.sons.tocar("vazio")
+                    self.hud.avisar(self.aviso_trancada(p["id"]), 3.0)
+                elif p:
                     self.entrar(p["id"])
         elif self.modo == "escolha":
             e = self.escolha
@@ -420,16 +578,11 @@ class TestadorComHUD(Testador):
                 self.comecar_fase(e["fases"][e["indice"]], e["porta"])
             elif k == pygame.K_ESCAPE:
                 self.modo = "rua"
-        elif self.modo == "resultado":
-            if k in (pygame.K_RETURN, pygame.K_e, pygame.K_SPACE, pygame.K_ESCAPE):
-                self.ir_para_rua(self.porta_atual)
         elif self.modo == "mansao":
-            if self.hud.intro_ativa and k not in (pygame.K_ESCAPE, pygame.K_F3):
+            if self.hud.intro_ativa and k != pygame.K_F3:
                 self.hud.pular_intro()
                 return
-            if k == pygame.K_ESCAPE:                    # desiste e volta para a rua, sem estrelas
-                self.ir_para_rua(self.porta_atual)
-            elif k == pygame.K_F1:
+            if k == pygame.K_F1:
                 self.depurar = not self.depurar
             elif k == pygame.K_TAB:
                 self.teto = not self.teto
@@ -452,16 +605,14 @@ class TestadorComHUD(Testador):
     # ================================================================== atualizar e desenhar
     def atualizar(self, dt):
         if self.modo in MENUS:
-            self.menu.atualizar(dt)
+            for tela in self.telas.values():
+                if isinstance(tela, TelaArte):
+                    tela.atualizar(dt)
             self.sons.atualizar_trilha(dt, 0)
             return
         if self.modo in ("rua", "escolha", "carregando"):
             if self.modo != "carregando":
                 self.atualizar_rua(dt)
-            return
-        if self.modo == "resultado":
-            self.hud.atualizar(dt)
-            self.sons.atualizar_trilha(dt, 0)
             return
         if not self.hud.intro_ativa:
             super().atualizar(dt)
@@ -505,7 +656,7 @@ class TestadorComHUD(Testador):
     def desenhar_hud(self):
         self.hud.desenhar(self.tela)
         if self.modo == "mansao":
-            self.texto("E na caixa de correio: sair · ESC desistir · I tarefas · M som · F1 depurar · F3 reiniciar",
+            self.texto("E na caixa de correio: sair · ESC pausa · I tarefas · M som · F1 depurar · F3 reiniciar",
                        12, T.ALTURA - 24, (160, 165, 190), self.fonte_peq)
         if self.estado == "perdeu" and self.modo == "mansao":
             escuro = pygame.Surface((T.LARGURA, T.ALTURA), pygame.SRCALPHA)

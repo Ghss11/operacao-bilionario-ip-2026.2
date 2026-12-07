@@ -141,6 +141,9 @@ MANSOES = {
     "marcos": {"titulo": "Mansão do Marcos", "fases": [1]},
     "jesen": {"titulo": "Mansão do Jesen", "fases": [2, 3]},
 }
+# As mansões ficam trancadas e abrem em ordem (Braian -> Marcos -> Jesen):
+# a próxima só abre quando a jogadora faz pelo menos estas estrelas na anterior.
+ESTRELAS_PARA_LIBERAR = 2
 
 # Quando a gaveta está vazia
 VAZIO = ["Só tinha meias.", "Um carregador de celular de 2009.", "47 manuais de 'como ser bilionário'.",

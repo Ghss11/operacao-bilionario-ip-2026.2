@@ -9,27 +9,28 @@
 #     acao = menu.tecla(k)          # ou menu.mouse(evento)  ->  "jogar", "opcoes", "creditos", "sair" ou None
 #     menu.atualizar(dt); menu.desenhar(tela)
 #
-# A arte sai do ferramentas/preparar_tela_inicial.py (fundo sem as setas + as letras de cada botão).
+# Também as telas de PAUSA, FASE CONCLUÍDA, DERROTA e MISSÃO CONCLUÍDA (TelaArte("pausa") etc.).
+# A arte sai do ferramentas/preparar_telas.py (fundo sem as setas + as letras de cada botão + telas.json).
 
+import json
 import math
 import os
 
 import pygame
 
-PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "imagens")
+PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "imagens", "telas")
 
-# (id, texto, retângulo do botão na tela de 1280 x 720)
-BOTOES = [
-    ("jogar", "Jogar", (92, 365, 224, 57)),
-    ("opcoes", "Opções", (92, 437, 224, 52)),
-    ("creditos", "Créditos", (92, 506, 224, 53)),
-    ("sair", "Sair", (92, 576, 224, 52)),
-]
 VERMELHO = (214, 26, 34)
 VERMELHO_CLARO = (255, 70, 70)
 VERMELHO_ESCURO = (120, 10, 16)
 FUNDO_BOTAO = (22, 18, 24)
 BRANCO = (250, 250, 250)
+
+# Texto de cada botão (usado só se a imagem das letras não existir)
+TEXTOS = {"jogar": "Jogar", "opcoes": "Opções", "creditos": "Créditos", "sair": "Sair",
+          "continuar": "Continuar", "menu": "Voltar ao Menu", "proxima": "Próxima Fase",
+          "tentar": "Tentar Novamente", "jogar_novamente": "Jogar Novamente"}
+SAIR_DO_JOGO = {"inicial": "Sair"}           # nas outras telas o botão "sair" é "Sair do Jogo"
 
 
 def _carregar(nome):
@@ -38,6 +39,17 @@ def _carregar(nome):
         return None
     img = pygame.image.load(caminho)
     return img.convert_alpha() if pygame.display.get_surface() else img
+
+
+def _ler_posicoes():
+    try:
+        with open(os.path.join(PASTA, "telas.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except OSError:
+        return {}
+
+
+POSICOES = _ler_posicoes()
 
 
 def _cantos(tela, r, cor):
@@ -54,22 +66,24 @@ def _cantos(tela, r, cor):
 def _seta(tela, x, y, direcao, tam=15):
     """Setinha branca em pixel art (direcao +1 aponta para a direita, -1 para a esquerda)."""
     p = 3
-    for linha in range(-tam // p, tam // p + 1):
-        comprimento = tam // p - abs(linha) + 1
-        for c in range(comprimento):
-            px = x + direcao * c * p - (p if direcao < 0 else 0)
-            pygame.draw.rect(tela, (0, 0, 0), (px + 2, y + linha * p + 2, p, p))     # sombra
-    for linha in range(-tam // p, tam // p + 1):
-        comprimento = tam // p - abs(linha) + 1
-        for c in range(comprimento):
-            px = x + direcao * c * p - (p if direcao < 0 else 0)
-            pygame.draw.rect(tela, BRANCO, (px, y + linha * p, p, p))
+    for cor, d in (((0, 0, 0), 2), (BRANCO, 0)):             # sombra, depois a seta
+        for linha in range(-tam // p, tam // p + 1):
+            for c in range(tam // p - abs(linha) + 1):
+                px = x + direcao * c * p - (p if direcao < 0 else 0)
+                pygame.draw.rect(tela, cor, (px + d, y + linha * p + d, p, p))
 
 
-class TelaInicial:
-    def __init__(self):
-        self.fundo = _carregar("tela_inicial.png")
-        self.letras = {bid: _carregar(f"menu_{bid}.png") for bid, _, _ in BOTOES}
+class TelaArte:
+    """Uma tela feita da arte do grupo: o fundo + os botões, que o jogo redesenha por cima
+    (o escolhido acende em vermelho, com as setinhas balançando).
+    Os botões e as posições vêm de assets/imagens/telas/telas.json (ferramentas/preparar_telas.py)."""
+
+    def __init__(self, nome, esc=None):
+        self.nome = nome
+        self.esc = esc                                       # o que o ESC faz nesta tela
+        self.fundo = _carregar(f"{nome}.png")
+        self.botoes = [(bid, tuple(r)) for bid, r in POSICOES.get(nome, {}).items()]
+        self.letras = {bid: _carregar(f"{nome}_{bid}.png") for bid, _ in self.botoes}
         self.fonte = pygame.font.Font(None, 40)
         self.fonte_peq = pygame.font.Font(None, 22)
         self.escolhido = 0
@@ -77,41 +91,41 @@ class TelaInicial:
         self.brilho = 0.0                                    # piscada rápida ao confirmar
         self._fundo_cache = None
 
-    # ------------------------------------------------------------------ geometria
-    def _escala(self, tela):
-        w, h = tela.get_size()
-        return w / 1280, h / 720
+    def abrir(self):
+        self.escolhido = 0
+        self.brilho = 0.0
 
+    # ------------------------------------------------------------------ geometria
     def retangulo(self, tela, i):
-        ex, ey = self._escala(tela)
-        x, y, w, h = BOTOES[i][2]
+        ex, ey = tela.get_width() / 1280, tela.get_height() / 720
+        x, y, w, h = self.botoes[i][1]
         return pygame.Rect(round(x * ex), round(y * ey), round(w * ex), round(h * ey))
 
     # ------------------------------------------------------------------ entrada
     def tecla(self, k):
         if k in (pygame.K_UP, pygame.K_w):
-            self.escolhido = (self.escolhido - 1) % len(BOTOES)
+            self.escolhido = (self.escolhido - 1) % len(self.botoes)
             return "mover"
         if k in (pygame.K_DOWN, pygame.K_s):
-            self.escolhido = (self.escolhido + 1) % len(BOTOES)
+            self.escolhido = (self.escolhido + 1) % len(self.botoes)
             return "mover"
         if k in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_e, pygame.K_SPACE):
             self.brilho = 1.0
-            return BOTOES[self.escolhido][0]
+            return self.botoes[self.escolhido][0]
         if k == pygame.K_ESCAPE:
-            return "sair"
+            return self.esc
         return None
 
     def mouse(self, evento, tela):
         if evento.type not in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
             return None
-        for i in range(len(BOTOES)):
+        for i in range(len(self.botoes)):
             if self.retangulo(tela, i).inflate(30, 6).collidepoint(evento.pos):
                 mudou = i != self.escolhido
                 self.escolhido = i
                 if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
                     self.brilho = 1.0
-                    return BOTOES[i][0]
+                    return self.botoes[i][0]
                 return "mover" if mudou else None
         return None
 
@@ -123,8 +137,6 @@ class TelaInicial:
     def desenhar_fundo(self, tela, escurecer=0):
         if self.fundo is None:
             tela.fill((8, 10, 18))
-            titulo = self.fonte.render("OPERAÇÃO BILIONÁRIO", True, (230, 190, 70))
-            tela.blit(titulo, titulo.get_rect(center=(tela.get_width() // 2, 120)))
         else:
             if self._fundo_cache is None or self._fundo_cache.get_size() != tela.get_size():
                 self._fundo_cache = pygame.transform.smoothscale(self.fundo, tela.get_size()) \
@@ -136,7 +148,7 @@ class TelaInicial:
             tela.blit(veu, (0, 0))
 
     def desenhar_botao(self, tela, i, ativo):
-        bid, texto, _ = BOTOES[i]
+        bid = self.botoes[i][0]
         r = self.retangulo(tela, i)
         if ativo:
             pulso = 0.5 + 0.5 * math.sin(self.tempo * 4)
@@ -153,6 +165,7 @@ class TelaInicial:
             _cantos(tela, r, VERMELHO)
         letras = self.letras.get(bid)
         if letras is None:
+            texto = SAIR_DO_JOGO.get(self.nome, "Sair do Jogo") if bid == "sair" else TEXTOS.get(bid, bid)
             letras = self.fonte.render(texto, True, BRANCO)
         if ativo:
             sombra = letras.copy()
@@ -164,17 +177,23 @@ class TelaInicial:
             _seta(tela, r.left - 20 + d, r.centery, +1)
             _seta(tela, r.right + 20 - d, r.centery, -1)
 
-    def desenhar(self, tela):
+    def desenhar(self, tela, dica=True):
         self.desenhar_fundo(tela)
-        for i in range(len(BOTOES)):
+        for i in range(len(self.botoes)):
             self.desenhar_botao(tela, i, i == self.escolhido)
-        dica = self.fonte_peq.render("↑ ↓ escolher  ·  ENTER confirmar  ·  ou use o mouse", True, (215, 215, 225))
-        pos = dica.get_rect(midbottom=(tela.get_width() // 2, tela.get_height() - 10))
-        fundo = pos.inflate(18, 8)
-        veu = pygame.Surface(fundo.size, pygame.SRCALPHA)
-        veu.fill((0, 0, 0, 140))
-        tela.blit(veu, fundo)
-        tela.blit(dica, pos)
+        if dica:
+            img = self.fonte_peq.render("↑ ↓ escolher  ·  ENTER confirmar  ·  ou use o mouse", True, (215, 215, 225))
+            pos = img.get_rect(midbottom=(tela.get_width() // 2, tela.get_height() - 10))
+            fundo = pos.inflate(18, 8)
+            veu = pygame.Surface(fundo.size, pygame.SRCALPHA)
+            veu.fill((0, 0, 0, 140))
+            tela.blit(veu, fundo)
+            tela.blit(img, pos)
+
+
+def TelaInicial():
+    """A tela inicial: Jogar / Opções / Créditos / Sair (ESC = sair)."""
+    return TelaArte("inicial", esc="sair")
 
 
 class TelaOpcoes:

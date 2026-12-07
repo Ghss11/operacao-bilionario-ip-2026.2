@@ -1,131 +1,875 @@
+# teste.py
+# OPERAÇÃO BILIONÁRIO: o jogo completo, montado em cima do teste do Miguel.
+#   Do Miguel:  mapa.py (Andar), camera.py (CameraSala: a câmera entra em cada sala),
+#               transiçao.py (porta do elevador / escurecer na escada), personagens.py
+#               (FolhaSprites, Jogadora e NPC com rota) e depuraçao.py (F1).
+#   Do Josiel:  hud.py, sons.py, tela_inicial.py (menus com a arte do grupo), dados/dados_fases.py,
+#               a Rua dos Bilionários, as estrelas e as mansões trancadas.
+#   Do motor antigo: esconderijos, itens sorteados, câmeras, visão dos NPCs e desconfiança.
+#
+# Rodar (na pasta do projeto):  python teste.py
+#
+# Tela inicial:  ↑ ↓ / mouse escolher · ENTER confirmar
+# Na rua:        WASD/setas andar · E entrar na mansão · ESC/P pausa
+# Na mansão:     WASD/setas · ESPAÇO (segurar) revistar · E/Q elevador ou escada
+#                E na caixa de correio: sair da mansão · ESC/P pausa · I tarefas · M som
+# Apresentação:  F1 depurar · F2 próxima mansão (passa as trancadas) · F3 reinicia · F4 imortal · F11 tela cheia
+#
+# ESTRELAS: achou 1/3 dos itens = 1 estrela, 2/3 = 2, todos = 3 (saindo pela caixa de correio).
+# A Mansão do Marcos abre com 2 estrelas no Braian, e a do Jesen com 2 no Marcos.
+
+import json
+import math
+import os
+import random
+
 import pygame
+
 pygame.init()
-tela = pygame.display.set_mode((800, 600))  
-relogio = pygame.time.Clock()
-
-
+LARGURA, ALTURA = 1280, 720
+tela = pygame.display.set_mode((LARGURA, ALTURA))
+pygame.display.set_caption("Operação Bilionário")
 
 from mapa import Andar
-from camera import Camera, CameraSala
+from camera import CameraSala
 from transiçao import Transicao
 from depuraçao import desenhar_colisores
-from personagens import FolhaSprites, Jogadora
-FASES = {
-    "fase1": {"mapas": ["braian_terreo", "braian_andar1", "braian_andar2"], "comeco": "braian_terreo"},
-    "fase2": {"mapas": ["mita_terreo", "mita_andar1", "mita_andar2"], "comeco": "mita_terreo"},
-    "3a": {"mapas": ["jesen_subsolo", "jesen_terreo", "jesen_andar1", "jesen_andar2", "jesen_andar3"], "comeco": "jesen_terreo"},
-    "3b": {"mapas": ["jesen_subsolo", "jesen_terreo", "jesen_andar1", "jesen_andar2", "jesen_andar3"], "comeco": "jesen_terreo"},
-}
-ORDEM = ["fase1", "fase2", "3a", "3b"]
+from personagens import FolhaSprites, Jogadora, NPC, Direcao
+from dados.dados_fases import (FASES, MANSOES, RUA, VAZIO, FALAS, DESCONFIANCA, ALCANCE_VISAO, VELOCIDADE_NPC,
+                               CREDITOS, CREDITOS_EXTRAS, ESTRELAS_PARA_LIBERAR)
+import hud as H
+from hud import HUD
+from sons import Sons
+from tela_inicial import TelaArte, TelaOpcoes, TelaCreditos
 
-ESCADAS_ENTRE = [{"jesen_subsolo", "jesen_terreo"}]
-FASES_JESEN = ("3a", "3b")
+PASTA = os.path.dirname(os.path.abspath(__file__))
+FPS = 60
+MENUS = ("titulo", "opcoes", "creditos", "pausa", "fase_concluida", "derrota", "missao_concluida")
+ESCADAS_ENTRE = [{"jesen_subsolo", "jesen_terreo"}]      # entre esses andares é escada (fade preto)
 
 
-def tipo_transicao(nome_fase, i_origem, i_destino, andar_origem):
-    nomes = FASES[nome_fase]["mapas"]
-    par = {nomes[i_origem], nomes[i_destino]}
-    if par in ESCADAS_ENTRE:
+def caminho(*partes):
+    return os.path.join(PASTA, *partes)
+
+
+# ============================================================================ funções do teste do Miguel
+def tipo_transicao(fase, nome_origem, nome_destino, andar_origem):
+    """Escada (fade), porta de elevador ou o visual que o mapa pedir."""
+    if {nome_origem, nome_destino} in ESCADAS_ENTRE:
         return "escada"
-    if nome_fase in FASES_JESEN:
+    if fase.get("fase_jesen"):
         return "porta"
-    return andar_origem.visual_elevador 
+    return andar_origem.visual_elevador
 
-
-
-
-def carregar_fase(nome_fase):
-        dados = FASES[nome_fase]
-        andares = [Andar("mapas/" + m) for m in dados["mapas"]]
-        indice = dados["mapas"].index(dados["comeco"])
-        return andares, indice
-
-
-def ativar_andar(andares, indice):
-
-    andar = andares[indice]
-    camera = CameraSala(800, 600, *andar.imagem.get_size(), andar.salas)
-    return andar, camera
 
 def ponto_de_entrada(andar):
-
     if andar.inicio:
         return andar.inicio
     if andar.elevador:
         return andar.elevador.center
     return (andar.imagem.get_width() // 2, andar.imagem.get_height() // 2)
 
-transicao = Transicao(800, 600)
-pendente = None 
-depurar = False
-fonte_pequena = pygame.font.Font(None, 18)
-pos_fase = 0
-andares, indice = carregar_fase(ORDEM[pos_fase])
-andar, camera = ativar_andar(andares, indice)
+
+def ativar_andar(andar):
+    return CameraSala(LARGURA, ALTURA, *andar.imagem.get_size(), andar.salas)
 
 
-jogadora = Jogadora(0, 0, FolhaSprites("esposa_braian"))
-jogadora.rect.center = ponto_de_entrada(andar)
-fonte = pygame.font.Font(None, 28)
-rodando = True
-while rodando:
+class CameraRua:
+    """Câmera simples para a rua: segue a jogadora sem zoom (mesmos métodos da CameraSala)."""
+    escala = 1.0
 
-    dt = relogio.tick(60) / 1000
+    def __init__(self, largura_mapa, altura_mapa):
+        self.mapa = pygame.Rect(0, 0, largura_mapa, altura_mapa)
+        self.x = self.y = 0
+        self.visao_total = False
 
+    def seguir(self, alvo, dt=1 / 60):
+        self.x = min(max(alvo.centerx - LARGURA // 2, 0), max(self.mapa.w - LARGURA, 0))
+        self.y = min(max(alvo.centery - ALTURA // 2, 0), max(self.mapa.h - ALTURA, 0))
 
-    for evento in pygame.event.get():
-        if evento.type == pygame.QUIT:
-            rodando = False
-        if evento.type == pygame.KEYDOWN and not transicao.ativa:
-            if evento.key == pygame.K_F1:
-                depurar = not depurar
-            if evento.key == pygame.K_F2:
-                pendente = ("fase", None)
-                transicao.iniciar("escada")
-            elif andar.elevador and jogadora.rect.colliderect(andar.elevador):
-                if evento.key == pygame.K_e and indice < len(andares) - 1:
-                    pendente = ("andar", indice + 1)
-                    transicao.iniciar(tipo_transicao(ORDEM[pos_fase], indice, indice + 1, andar))
-                elif evento.key == pygame.K_q and indice > 0:
-                    pendente = ("andar", indice - 1)
-                    transicao.iniciar(tipo_transicao(ORDEM[pos_fase], indice, indice - 1, andar))
-    if transicao.atualizar(dt):
-        tipo, valor = pendente
-        if tipo == "andar":
-            indice = valor
-            andar, camera = ativar_andar(andares, indice)
-            jogadora.rect.center = ponto_de_entrada(andar)
-        else:   
-            nova_pos = (pos_fase + 1) % len(ORDEM)
-            novos, novo_indice = carregar_fase(ORDEM[nova_pos])
-            if novos:
-                pos_fase = nova_pos
-                andares, indice = novos, novo_indice
-                andar, camera = ativar_andar(andares, indice)
-                jogadora.rect.center = ponto_de_entrada(andar)
+    def aplicar(self, rect):
+        return pygame.Rect(rect).move(-self.x, -self.y)
 
-    if not transicao.ativa:
-        jogadora.mover(dt, pygame.key.get_pressed(), andar.paredes)
+    def desenhar(self, tela, imagem):
+        tela.blit(imagem, (-self.x, -self.y))
+        return None
 
 
-    camera.visao_total = depurar
-    camera.seguir(jogadora.rect, dt)
-    camera.seguir(jogadora.rect, dt)
+# ============================================================================ itens
+class Item:
+    def __init__(self, dados):
+        self.dados = dados
+        self.nome = dados["nome"]
+        self.tipo = dados["tipo"]
+        self.pontos = dados["pontos"]
+        self.cor = dados["cor"]
+        self.mensagem = random.choice(dados["mensagens"])
 
-    tela.fill((0, 0, 0))
-    area = camera.desenhar(tela, andar.imagem)       
-    if area:
-        tela.set_clip(area)                          
-    jogadora.desenhar(tela, camera)
-    if depurar:
-        desenhar_colisores(tela, camera, andar, ORDEM[pos_fase], jogadora.rect, fonte_pequena)
-    area_elevador = camera.aplicar(andar.elevador) if andar.elevador else None
-    transicao.desenhar(tela, area_elevador)
-    tela.set_clip(None)
 
-    texto = fonte.render("Fase " + ORDEM[pos_fase] + " | " + andar.titulo, True, (255, 255, 255), (0, 0, 0))
-    tela.blit(texto, (10, 10))
+_cache_chao = {}
 
-    pygame.display.flip()
 
-pygame.quit()
+def icone_no_chao(dados, tamanho):
+    """Item caído no chão: brilho na cor do item + o ícone em pixel art."""
+    chave = (dados["nome"], tamanho)
+    if chave not in _cache_chao:
+        s = pygame.Surface((30, 30), pygame.SRCALPHA)
+        brilho = H.cor_visivel(dados["cor"], (240, 190, 50))
+        pygame.draw.ellipse(s, (0, 0, 0, 110), (4, 22, 22, 7))
+        pygame.draw.circle(s, brilho + (70,), (15, 14), 14)
+        pygame.draw.circle(s, brilho + (140,), (15, 14), 10)
+        pygame.draw.circle(s, (255, 255, 255, 200), (15, 14), 14, 1)
+        icone = H.icone(dados, 24)
+        s.blit(icone, icone.get_rect(center=(15, 14)))
+        _cache_chao[chave] = pygame.transform.smoothscale(s, (tamanho, tamanho))
+    return _cache_chao[chave]
+
+
+def cadeado(tela, cx, cy, t=1.0):
+    """Cadeado dourado (mansão trancada)."""
+    corpo = pygame.Rect(0, 0, int(16 * t), int(13 * t))
+    corpo.midtop = (cx, cy - int(2 * t))
+    alca = pygame.Rect(0, 0, int(11 * t), int(14 * t))
+    alca.midbottom = (cx, corpo.y + int(5 * t))
+    pygame.draw.ellipse(tela, (30, 30, 34), alca.inflate(4, 4), max(2, int(4 * t)))
+    pygame.draw.ellipse(tela, (200, 200, 210), alca, max(2, int(3 * t)))
+    pygame.draw.rect(tela, (30, 30, 34), corpo.inflate(4, 4), border_radius=int(3 * t))
+    pygame.draw.rect(tela, (240, 190, 50), corpo, border_radius=int(3 * t))
+    pygame.draw.circle(tela, (60, 40, 10), (cx, corpo.centery - 1), max(2, int(2 * t)))
+    pygame.draw.line(tela, (60, 40, 10), (cx, corpo.centery), (cx, corpo.centery + int(4 * t)), max(1, int(2 * t)))
+
+
+def folha(nome):
+    """Sprite de um personagem: procura em sprites/ e, se não tiver, em assets/imagens/sprites/."""
+    if nome and not os.path.exists(caminho("sprites", nome + ".png")) and \
+            os.path.exists(caminho("assets", "imagens", "sprites", nome + ".png")):
+        nome = os.path.join("..", "assets", "imagens", "sprites", nome)
+    return FolhaSprites(nome)
+
+
+# ============================================================================ o jogo
+class Jogo:
+    def __init__(self):
+        self.tela = tela
+        self.relogio = pygame.time.Clock()
+        self.fonte = pygame.font.Font(None, 24)
+        self.fonte_peq = pygame.font.Font(None, 20)
+        self.fonte_grande = pygame.font.Font(None, 44)
+        self.fonte_depurar = pygame.font.Font(None, 18)
+        arq = caminho("sprites", "revistado.png")
+        self.revistado = pygame.image.load(arq).convert_alpha() if os.path.exists(arq) else None
+        self.hud = HUD()
+        self.sons = Sons()
+        self.transicao = Transicao(LARGURA, ALTURA)
+        self.pendente = None
+        self.rodando = True
+        self.depurar = False
+        self.imortal = False
+        self.tela_cheia = False
+        self.melhores = {}            # índice da fase -> melhor número de estrelas
+        self.concluidas = set()       # mansões de onde a jogadora já saiu pela caixa de correio
+        self.missao_mostrada = False
+        self.resultado = None
+        self.indice_fase = 0
+        self.porta_atual = "braian"
+        self.estado = "jogando"
+        self.telas = {"titulo": TelaArte("inicial", esc="sair"), "pausa": TelaArte("pausa", esc="continuar"),
+                      "fase_concluida": TelaArte("fase_concluida"), "derrota": TelaArte("derrota"),
+                      "missao_concluida": TelaArte("missao_concluida")}
+        self.opcoes = TelaOpcoes(self.telas["titulo"])
+        self.creditos = TelaCreditos(self.telas["titulo"], CREDITOS, CREDITOS_EXTRAS)
+        self.telas["opcoes"], self.telas["creditos"] = self.opcoes, self.creditos
+        self.carregar_rua()
+        self.ir_para_titulo()
+
+    # ================================================================== telas (menus)
+    def ir_para_titulo(self):
+        self.abrir_tela("titulo")
+        self.sons.iniciar_trilha()
+
+    def abrir_tela(self, nome):
+        self.modo = nome
+        if isinstance(self.telas[nome], TelaArte):
+            self.telas[nome].abrir()
+
+    def pausar(self):
+        self.modo_pausado = self.modo
+        self.abrir_tela("pausa")
+
+    def abrir_opcoes(self, de_onde):
+        self.volta_opcoes = de_onde
+        self.opcoes.menu = self.telas[de_onde]
+        self.modo = "opcoes"
+
+    def acao_menu(self, acao):
+        if acao is None:
+            return
+        if acao == "mover":
+            self.sons.tocar("clique")
+            return
+        self.sons.tocar("atalho")
+        if acao == "sair" and self.modo != "opcoes":
+            self.rodando = False
+        elif acao == "menu":
+            self.ir_para_titulo()
+        elif self.modo == "titulo":
+            if acao == "jogar":
+                self.ir_para_rua()
+            elif acao == "opcoes":
+                self.abrir_opcoes("titulo")
+            elif acao == "creditos":
+                self.modo = "creditos"
+        elif self.modo == "pausa":
+            if acao == "continuar":
+                self.modo = self.modo_pausado
+            elif acao == "opcoes":
+                self.abrir_opcoes("pausa")
+        elif self.modo == "opcoes":
+            if acao == "som":
+                self.sons.alternar_mudo()
+            elif acao == "tela_cheia":
+                self.alternar_tela_cheia()
+            elif acao == "voltar":
+                self.modo = self.volta_opcoes
+        elif self.modo == "creditos":
+            self.modo = "titulo"
+        elif self.modo == "fase_concluida" and acao == "proxima":
+            self.proxima_mansao()
+        elif self.modo == "derrota" and acao == "tentar":
+            self.comecar_fase(self.indice_fase, self.porta_atual)
+        elif self.modo == "missao_concluida" and acao == "jogar_novamente":
+            self.melhores, self.concluidas, self.missao_mostrada = {}, set(), False
+            self.jogadora_rua.rect.center = self.rua.inicio
+            self.ir_para_rua()
+
+    def alternar_tela_cheia(self):
+        self.tela_cheia = not self.tela_cheia
+        modo = (pygame.FULLSCREEN | pygame.SCALED) if self.tela_cheia else 0
+        self.tela = pygame.display.set_mode((LARGURA, ALTURA), modo)
+
+    # ================================================================== RUA
+    def carregar_rua(self):
+        arquivo = caminho("assets", "mapas", RUA["mapa"])
+        self.rua = Andar(arquivo)
+        with open(arquivo + ".tmj", encoding="utf-8") as f:
+            dados = json.load(f)
+        self.portas = []
+        for camada in dados["layers"]:
+            for o in camada.get("objects", []):
+                if (o.get("type") or o.get("class")) == "porta":
+                    props = {p["name"]: p["value"] for p in o.get("properties", [])}
+                    self.portas.append({"id": props["mansao"], "rect": pygame.Rect(o["x"], o["y"], o["width"], o["height"])})
+        self.jogadora_rua = Jogadora(*self.rua.inicio, folha(RUA["sprite"]))
+        self.camera_rua = CameraRua(*self.rua.imagem.get_size())
+
+    def ir_para_rua(self, porta_id=None):
+        self.modo = "rua"
+        self.hud.fechar_resultado()
+        self.hud.mudar_andar("Rua dos Bilionários")
+        if porta_id:                                    # volta na frente da porta da mansão
+            porta = next(p for p in self.portas if p["id"] == porta_id)
+            self.jogadora_rua.rect.midtop = (porta["rect"].centerx, porta["rect"].bottom + 6)
+            self.jogadora_rua.direcao = Direcao.BAIXO
+        self.sons.iniciar_trilha()
+
+    def porta_perto(self):
+        area = self.jogadora_rua.rect.inflate(20, 20)
+        return next((p for p in self.portas if area.colliderect(p["rect"])), None)
+
+    def estrelas_da_mansao(self, porta_id):
+        return max(self.melhores.get(i, 0) for i in MANSOES[porta_id]["fases"])
+
+    def proxima_porta(self, porta):
+        portas = list(MANSOES)
+        return portas[(portas.index(porta) + 1) % len(portas)]
+
+    def anterior(self, porta):
+        portas = list(MANSOES)
+        i = portas.index(porta)
+        return portas[i - 1] if i > 0 else None
+
+    def liberada(self, porta):
+        ant = self.anterior(porta)
+        return ant is None or self.estrelas_da_mansao(ant) >= ESTRELAS_PARA_LIBERAR
+
+    def aviso_trancada(self, porta):
+        return f"Trancada! Faça {ESTRELAS_PARA_LIBERAR} estrelas na {MANSOES[self.anterior(porta)]['titulo']}"
+
+    def entrar(self, porta_id):
+        fases = MANSOES[porta_id]["fases"]
+        if len(fases) > 1:                              # na porta do Jesen: escolher a personagem
+            self.modo = "escolha"
+            self.escolha = {"porta": porta_id, "fases": fases, "indice": 0,
+                            "sprites": [folha(FASES[i]["jogadora"]).imagem(Direcao.BAIXO, 0) for i in fases]}
+            return
+        self.comecar_fase(fases[0], porta_id)
+
+    def proxima_mansao(self):
+        porta = self.proxima_porta(self.porta_atual)
+        if not self.liberada(porta):                    # ainda trancada: volta na porta desta
+            self.ir_para_rua(self.porta_atual)
+            self.hud.avisar(self.aviso_trancada(porta), 4.0)
+            return
+        self.ir_para_rua(porta)
+        self.entrar(porta)
+
+    def atualizar_rua(self, dt):
+        if self.modo == "rua":
+            self.jogadora_rua.mover(dt, pygame.key.get_pressed(), self.rua.paredes)
+            p = self.porta_perto()
+            if p and not self.liberada(p["id"]):
+                self.hud.dica("E", self.aviso_trancada(p["id"]))
+            elif p:
+                n = self.estrelas_da_mansao(p["id"])
+                self.hud.dica("E", f"Entrar: {MANSOES[p['id']]['titulo']}  ({n}/3 estrelas)")
+        self.camera_rua.seguir(self.jogadora_rua.rect)
+        self.hud.desconfianca = 0
+        self.hud.atualizar(dt)
+        self.sons.atualizar_trilha(dt, 0)
+
+    def desenhar_rua(self):
+        cam = self.camera_rua
+        self.tela.fill((10, 10, 14))
+        cam.desenhar(self.tela, self.rua.imagem)
+        for p in self.portas:                            # estrelas (ou cadeado) em cima de cada porta
+            r = cam.aplicar(p["rect"])
+            cx, cy = r.centerx, r.top - 100
+            fundo = pygame.Rect(0, 0, 96, 30)
+            fundo.center = (cx, cy)
+            if self.liberada(p["id"]):
+                H.painel(self.tela, fundo, 200, raio=15)
+                H.fileira_estrelas(self.tela, cx, cy, self.estrelas_da_mansao(p["id"]), r=10)
+            else:
+                fundo.width = 190
+                fundo.center = (cx, cy)
+                H.painel(self.tela, fundo, 215, borda=(214, 26, 34, 255), raio=15)
+                cadeado(self.tela, fundo.x + 18, cy, 1.0)
+                ant = MANSOES[self.anterior(p["id"])]["titulo"].replace("Mansão do ", "")
+                img = self.fonte_peq.render(f"{ESTRELAS_PARA_LIBERAR}       no {ant}", True, (255, 255, 255))
+                pos = img.get_rect(midleft=(fundo.x + 36, cy + 1))
+                self.tela.blit(img, pos)
+                H.estrela_hud(self.tela, pos.x + 22, cy, 8, True)
+                veu = pygame.Surface((r.width, 100), pygame.SRCALPHA)
+                veu.fill((0, 0, 0, 120))
+                self.tela.blit(veu, (r.x, r.y - 100))
+                cadeado(self.tela, r.centerx, r.y - 48, 1.8)
+        self.jogadora_rua.desenhar(self.tela, cam)
+        total = sum(self.melhores.values())
+        maximo = 3 * sum(len(m["fases"]) for m in MANSOES.values())
+        self.hud.desenhar_rua(self.tela, "Rua dos Bilionários", total, maximo)
+        if self.modo == "escolha":
+            self.desenhar_escolha()
+        self.texto("WASD andar · E entrar · F2 próxima mansão · M som · ESC pausa", 12, ALTURA - 24, (160, 165, 190))
+
+    def desenhar_escolha(self):
+        """Na porta do Jesen: com qual personagem jogar."""
+        escuro = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+        escuro.fill((0, 0, 0, 170))
+        self.tela.blit(escuro, (0, 0))
+        e = self.escolha
+        caixa = pygame.Rect(0, 0, 260 * len(e["fases"]) + 40, 330)
+        caixa.center = (LARGURA // 2, ALTURA // 2)
+        H.painel(self.tela, caixa, 235, borda=(118, 210, 30, 255), raio=16)
+        titulo = self.fonte_grande.render(MANSOES[e["porta"]]["titulo"], True, (255, 255, 255))
+        self.tela.blit(titulo, titulo.get_rect(midtop=(caixa.centerx, caixa.y + 18)))
+        sub = self.fonte.render("Com quem você quer entrar?", True, (190, 196, 214))
+        self.tela.blit(sub, sub.get_rect(midtop=(caixa.centerx, caixa.y + 58)))
+        for k, indice in enumerate(e["fases"]):
+            fase = FASES[indice]
+            r = pygame.Rect(caixa.x + 20 + k * 260, caixa.y + 92, 240, 190)
+            escolhido = k == e["indice"]
+            pygame.draw.rect(self.tela, (40, 46, 62) if escolhido else (26, 30, 42), r, border_radius=12)
+            pygame.draw.rect(self.tela, fase["cor_hud"] if escolhido else (80, 86, 106), r, 3 if escolhido else 1, border_radius=12)
+            img = e["sprites"][k]
+            img = pygame.transform.scale(img, (img.get_width() * 2, img.get_height() * 2))
+            self.tela.blit(img, img.get_rect(midtop=(r.centerx, r.y - 6)))
+            nome = self.fonte_grande.render(fase["subtitulo"].capitalize(), True, fase["cor_hud"])
+            self.tela.blit(nome, nome.get_rect(midtop=(r.centerx, r.y + 116)))
+            H.fileira_estrelas(self.tela, r.centerx, r.y + 166, self.melhores.get(indice, 0), r=9)
+            self.tela.blit(self.fonte_peq.render(str(k + 1), True, (150, 156, 176)), (r.x + 10, r.y + 8))
+        dica = self.fonte_peq.render("← → ou 1/2 escolher · ENTER entrar · ESC voltar", True, (150, 156, 176))
+        self.tela.blit(dica, dica.get_rect(midbottom=(caixa.centerx, caixa.bottom - 14)))
+
+    # ================================================================== MANSÃO
+    def comecar_fase(self, indice, porta_id):
+        self.indice_fase = indice
+        self.porta_atual = porta_id
+        self.modo = "mansao"
+        self.carregar_fase()
+        self.sons.tocar("elevador")
+
+    def carregar_fase(self):
+        self.fase = dict(FASES[self.indice_fase])
+        self.andares = {}
+        for nome in self.fase["andares"]:
+            arquivo = caminho("mapas", nome)
+            if os.path.exists(arquivo + ".png") and os.path.exists(arquivo + ".tmj"):
+                self.andares[nome] = Andar(arquivo)
+            else:
+                print("Andar não encontrado:", nome)
+        self.ordem = [n for n in self.fase["andares"] if n in self.andares]
+        self.nome_andar = self.fase["andar_inicial"]
+        self.andar = self.andares[self.nome_andar]
+        self.camera = ativar_andar(self.andar)
+        self.jogadora = Jogadora(*ponto_de_entrada(self.andar), folha(self.fase["jogadora"]))
+        self.criar_npcs()
+        self.sortear_itens()
+        self.coletados = {d["nome"]: 0 for d in self.fase["itens"]}
+        self.dados_itens = {d["nome"]: d for d in self.fase["itens"]}
+        self.desconfianca = 0.0
+        self.busca = None                 # [andar, índice do esconderijo, progresso]
+        self.pendente = None
+        self.transicao = Transicao(LARGURA, ALTURA)
+        self.estado = "jogando"           # jogando / perdeu
+        self.tempo_cameras = 0.0
+        self.tempo_pega = 0.0
+        self.estrelas_antes = 0
+        self.alertou = False
+        fase_hud = dict(self.fase, mensagem_final="Tudo pego! Saia pela caixa de correio para ganhar 3 estrelas.")
+        self.hud.iniciar_fase(fase_hud)
+        self.hud.mudar_andar(self.titulo_andar())
+        self.sons.iniciar_trilha()
+
+    def criar_npcs(self):
+        self.npcs = {}
+        fase_jesen = self.fase.get("fase_jesen")
+        folhas = {quem: folha(arq) for quem, arq in self.fase["npcs"].items()}
+        for nome, andar in self.andares.items():
+            lista = []
+            rotas = andar.patrulhas_da_fase(fase_jesen) if fase_jesen else andar.patrulhas
+            for pat in rotas:
+                quem = pat["quem"]
+                if quem not in self.fase["npcs"] and quem != "robo":
+                    continue
+                f = folhas.get(quem) or folha("robo" if quem == "robo" else None)
+                lista.append(NPC(quem, pat["pontos"], f, VELOCIDADE_NPC.get(quem, 60)))
+            self.npcs[nome] = lista
+
+    def sortear_itens(self):
+        """Sorteia onde cada item fica: dentro de um esconderijo ou à vista no chão."""
+        vagas = []
+        for nome, andar in self.andares.items():
+            vagas += [("esconderijo", nome, i) for i in range(len(andar.esconderijos))]
+            vagas += [("chao", nome, rect) for rect in andar.itens_livres]
+        itens = [Item(d) for d in self.fase["itens"] for _ in range(d["quantidade"])]
+        random.shuffle(vagas)
+        self.conteudo, self.no_chao, self.revistados = {}, [], set()
+        for item, vaga in zip(itens, vagas):
+            if vaga[0] == "esconderijo":
+                self.conteudo[(vaga[1], vaga[2])] = item
+            else:
+                self.no_chao.append((vaga[1], vaga[2], item))
+        self.total_itens = len(itens)
+
+    def titulo_andar(self):
+        return self.andar.titulo or self.nome_andar
+
+    def achados(self):
+        return sum(self.coletados.values())
+
+    def sala_de(self, ponto):
+        return next((nome for nome, rect in self.andar.salas if rect.collidepoint(ponto)), None)
+
+    def no_elevador(self):
+        return self.andar.elevador is not None and self.jogadora.rect.colliderect(self.andar.elevador)
+
+    def na_saida(self):
+        """A caixa de correio do térreo é a saída da mansão."""
+        return self.andar.entrega is not None and self.jogadora.rect.colliderect(self.andar.entrega.inflate(40, 40))
+
+    def usar_elevador(self, direcao):
+        if self.transicao.ativa or not self.no_elevador():
+            return
+        i = self.ordem.index(self.nome_andar) + direcao
+        if not 0 <= i < len(self.ordem):
+            self.hud.avisar("Não tem andar para lá.")
+            return
+        destino = self.ordem[i]
+        self.pendente = destino
+        self.transicao.iniciar(tipo_transicao(self.fase, self.nome_andar, destino, self.andar))
+        self.sons.tocar("elevador")
+
+    def trocar_andar(self, destino):
+        self.nome_andar = destino
+        self.andar = self.andares[destino]
+        self.camera = ativar_andar(self.andar)
+        self.jogadora.rect.center = self.andar.elevador.center if self.andar.elevador else ponto_de_entrada(self.andar)
+        self.busca = None
+        self.hud.mudar_andar(self.titulo_andar())
+
+    def camera_ligada(self, cam):
+        ciclo = cam["intervalo"] * 1.6
+        deslocamento = (cam["posicao"][0] * 7 + cam["posicao"][1] * 3) % 100 / 100 * ciclo
+        return (self.tempo_cameras + deslocamento) % ciclo < cam["intervalo"]
+
+    def fala_de(self, quem):
+        chave = self.fase["npcs"].get(quem) if quem == "marido" else quem
+        return random.choice(FALAS.get(chave, FALAS["seguranca"]))
+
+    def esconderijo_perto(self):
+        area = self.jogadora.rect.inflate(56, 56)
+        for i, e in enumerate(self.andar.esconderijos):
+            if (self.nome_andar, i) not in self.revistados and area.colliderect(e["rect"]):
+                return i
+        return None
+
+    def atualizar_busca(self, dt, teclas):
+        i = self.esconderijo_perto()
+        if i is None or not teclas[pygame.K_SPACE]:
+            self.busca = None
+            return False
+        if self.busca is None or self.busca[1] != i:
+            self.busca = [self.nome_andar, i, 0.0]
+            self.sons.tocar("revistar")
+        e = self.andar.esconderijos[i]
+        self.busca[2] += dt / e["tempo_busca"]
+        if self.busca[2] >= 1:
+            self.revistados.add((self.nome_andar, i))
+            item = self.conteudo.pop((self.nome_andar, i), None)
+            if item:
+                self.pegar(item)
+            else:
+                self.hud.mostrar_mensagem(e["nome"], random.choice(VAZIO))
+                self.sons.tocar("vazio")
+            self.busca = None
+        return True
+
+    def pegar(self, item):
+        self.coletados[item.nome] += 1
+        if item.tipo == "raro" and not self.imortal:
+            self.desconfianca += 15
+            self.sons.tocar("flagrado")
+        origem = self.camera.aplicar(self.jogadora.rect).center
+        self.hud.item_coletado(self.dados_itens[item.nome], mensagem=item.mensagem, origem=origem)
+        self.sons.tocar("raro" if item.tipo == "raro" else "coletar")
+
+    def sair_da_mansao(self, pega=False):
+        estrelas = 0 if pega else H.estrelas_por_itens(self.achados(), self.total_itens)
+        recorde = self.melhores.get(self.indice_fase, 0)
+        proxima = self.proxima_porta(self.porta_atual)
+        tinha_proxima = self.liberada(proxima)
+        self.melhores[self.indice_fase] = max(recorde, estrelas)
+        tem_proxima = self.liberada(proxima)
+        self.resultado = {"estrelas": estrelas, "achados": self.achados(), "total": self.total_itens,
+                          "pontos": self.hud.pontos, "recorde": recorde,
+                          "liberou": MANSOES[proxima]["titulo"] if tem_proxima and not tinha_proxima else None,
+                          "trancada": MANSOES[proxima]["titulo"] if not tem_proxima else None}
+        self.sons.tocar("derrota" if pega else "vitoria")
+        if pega:
+            self.abrir_tela("derrota")
+            return
+        self.concluidas.add(self.porta_atual)
+        if len(self.concluidas) == len(MANSOES) and not self.missao_mostrada:
+            self.missao_mostrada = True                 # saiu das 3 mansões: fim da missão!
+            self.abrir_tela("missao_concluida")
+        else:
+            self.abrir_tela("fase_concluida")
+
+    def atualizar_mansao(self, dt):
+        if self.transicao.atualizar(dt) and self.pendente:      # a porta fechou: troca de andar
+            self.trocar_andar(self.pendente)
+            self.pendente = None
+        if self.estado == "jogando" and not self.transicao.ativa and not self.hud.intro_ativa:
+            self.atualizar_jogo(dt)
+        if self.estado == "perdeu":                     # pega: mostra a derrota depois de um instante
+            self.tempo_pega += dt
+            if self.tempo_pega > 1.2:
+                self.sair_da_mansao(pega=True)
+                return
+        elif not self.transicao.ativa:
+            i = self.esconderijo_perto()
+            if self.na_saida():
+                n = H.estrelas_por_itens(self.achados(), self.total_itens)
+                self.hud.dica("E", f"Sair da mansão com {n} de 3 estrelas")
+            elif i is not None:
+                self.hud.dica("ESPAÇO", "Revistar: " + self.andar.esconderijos[i]["nome"])
+                if self.busca:
+                    self.hud.busca(self.busca[2])
+            elif self.no_elevador():
+                self.hud.dica("E / Q", "Subir / descer")
+        self.camera.visao_total = self.depurar
+        self.camera.seguir(self.jogadora.rect, dt)
+        if self.hud.estrelas > self.estrelas_antes:     # som de estrela nova
+            self.sons.tocar("raro")
+        self.estrelas_antes = self.hud.estrelas
+        if self.desconfianca >= 75 and not self.alertou:
+            self.sons.tocar("alerta")
+            self.alertou = True
+        elif self.desconfianca < 60:
+            self.alertou = False
+        self.hud.desconfianca = self.desconfianca
+        self.hud.atualizar(dt)
+        self.sons.atualizar_trilha(dt, self.desconfianca)
+
+    def atualizar_jogo(self, dt):
+        teclas = pygame.key.get_pressed()
+        if not self.atualizar_busca(dt, teclas):
+            self.jogadora.mover(dt, teclas, self.andar.paredes)
+        for registro in list(self.no_chao):             # itens à vista
+            nome, rect, item = registro
+            if nome == self.nome_andar and self.jogadora.rect.colliderect(rect.inflate(10, 10)):
+                self.no_chao.remove(registro)
+                self.pegar(item)
+        aumento = 0.0                                   # câmeras e NPCs
+        self.tempo_cameras += dt
+        for cam in self.andar.cameras:
+            if self.camera_ligada(cam) and self.jogadora.rect.colliderect(cam["rect"]):
+                aumento += DESCONFIANCA["camera"]
+        sala_jogadora = self.sala_de(self.jogadora.rect.center)
+        for npc in self.npcs.get(self.nome_andar, []):
+            npc.atualizar(dt)
+            dist = math.dist(npc.rect.center, self.jogadora.rect.center)
+            mesma_sala = self.sala_de(npc.rect.center) == sala_jogadora
+            if dist < ALCANCE_VISAO.get(npc.quem, 200) and (mesma_sala or dist < 90):
+                aumento += DESCONFIANCA.get(npc.quem, 25)
+                if not npc.falando:
+                    npc.falar(self.fala_de(npc.quem))
+            elif dist < 320:
+                npc.espera_fala -= dt
+                if npc.espera_fala <= 0 and not npc.falando:
+                    npc.falar(self.fala_de(npc.quem))
+                    npc.espera_fala = random.uniform(6, 10)
+        if aumento and not self.imortal:
+            self.desconfianca += aumento * self.fase["velocidade_desconfianca"] * dt
+        elif not aumento:
+            self.desconfianca = max(0.0, self.desconfianca - 6 * dt)
+        if self.desconfianca >= 100:
+            self.desconfianca = 100
+            self.estado = "perdeu"
+            self.tempo_pega = 0.0
+
+    def desenhar_mansao(self):
+        cam = self.camera
+        self.tela.fill((0, 0, 0))
+        area = cam.desenhar(self.tela, self.andar.imagem)
+        if area:
+            self.tela.set_clip(area)
+        e = cam.escala
+        for c in self.andar.cameras:                    # áreas das câmeras ligadas
+            if self.camera_ligada(c):
+                r = cam.aplicar(c["rect"])
+                s = pygame.Surface(r.size, pygame.SRCALPHA)
+                s.fill((255, 40, 40, 38))
+                self.tela.blit(s, r.topleft)
+                pygame.draw.circle(self.tela, (255, 40, 40), cam.aplicar(pygame.Rect(*c["posicao"], 1, 1)).topleft, max(3, round(6 * e)))
+        for nome, rect, item in self.no_chao:           # itens à vista
+            if nome == self.nome_andar:
+                r = cam.aplicar(rect)
+                img = icone_no_chao(item.dados, max(12, round(30 * e)))
+                self.tela.blit(img, img.get_rect(center=r.center))
+        if self.revistado:                              # esconderijos já revistados
+            for (nome, i) in self.revistados:
+                if nome == self.nome_andar:
+                    r = cam.aplicar(self.andar.esconderijos[i]["rect"])
+                    img = pygame.transform.scale(self.revistado, (round(self.revistado.get_width() * e),
+                                                                  round(self.revistado.get_height() * e)))
+                    self.tela.blit(img, img.get_rect(midbottom=(r.centerx, r.y + round(20 * e))))
+        pessoas = [self.jogadora] + self.npcs.get(self.nome_andar, [])
+        for p in sorted(pessoas, key=lambda q: q.rect.bottom):     # quem está mais embaixo fica na frente
+            p.desenhar(self.tela, cam)
+        for npc in self.npcs.get(self.nome_andar, []):
+            if npc.falando:
+                r = cam.aplicar(npc.rect)
+                self.balao(npc.fala, r.centerx, r.top - round(58 * e))
+        if self.depurar:
+            desenhar_colisores(self.tela, cam, self.andar, self.fase.get("fase_jesen") or self.fase["numero"],
+                               self.jogadora.rect, self.fonte_depurar)
+        area_elevador = cam.aplicar(self.andar.elevador) if self.andar.elevador else None
+        self.transicao.desenhar(self.tela, area_elevador)
+        self.tela.set_clip(None)
+        self.hud.desenhar(self.tela)
+        self.texto("E na caixa de correio: sair · ESC pausa · I tarefas · M som · F1 depurar · F3 reiniciar",
+                   12, ALTURA - 24, (160, 165, 190))
+        if self.imortal:
+            self.texto("IMORTAL", LARGURA - 90, ALTURA - 24, (120, 255, 140))
+        if self.estado == "perdeu":
+            escuro = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+            escuro.fill((0, 0, 0, 150))
+            self.tela.blit(escuro, (0, 0))
+            img = self.fonte_grande.render("Querida, por que você está com minha GPU na bolsa?", True, (255, 230, 150))
+            self.tela.blit(img, img.get_rect(center=(LARGURA // 2, ALTURA // 2)))
+
+    # ================================================================== telas de resultado
+    def desenhar_menus(self):
+        if self.modo == "opcoes":
+            self.opcoes.desenhar(self.tela, not self.sons.mudo, self.tela_cheia)
+        elif self.modo == "creditos":
+            self.creditos.desenhar(self.tela)
+        else:
+            self.telas[self.modo].desenhar(self.tela, dica=self.modo == "titulo")
+            if self.modo == "fase_concluida":
+                self.desenhar_placar()
+            elif self.modo == "missao_concluida":
+                self.desenhar_placar_final()
+
+    def desenhar_placar(self):
+        """Na fase concluída: as estrelas, os itens e os pontos da mansão."""
+        r = self.resultado
+        caixa = pygame.Rect(873, 372, 326, 104)
+        H.painel(self.tela, caixa, 215, borda=(214, 26, 34, 255), raio=10)
+        H.fileira_estrelas(self.tela, caixa.centerx, caixa.y + 28, r["estrelas"], r=16)
+        img = self.fonte.render(f"{r['achados']}/{r['total']} itens  ·  {r['pontos']} pontos", True, (255, 255, 255))
+        self.tela.blit(img, img.get_rect(midtop=(caixa.centerx, caixa.y + 54)))
+        if r.get("liberou"):
+            extra, cor = f"{r['liberou']} liberada!", (120, 255, 140)
+        elif r.get("trancada"):
+            extra, cor = f"{ESTRELAS_PARA_LIBERAR} estrelas abrem a {r['trancada']}", (255, 170, 160)
+        elif r["estrelas"] > r["recorde"]:
+            extra, cor = "Novo recorde!", (255, 215, 80)
+        elif r["estrelas"] < 3:
+            falta = H.itens_para_estrela(r["estrelas"] + 1, r["total"]) - r["achados"]
+            extra, cor = f"Faltaram {falta} itens para a próxima estrela", (200, 200, 214)
+        else:
+            extra, cor = "Mansão limpa!", (255, 215, 80)
+        img = self.fonte_peq.render(extra, True, cor)
+        self.tela.blit(img, img.get_rect(midtop=(caixa.centerx, caixa.y + 80)))
+
+    def desenhar_placar_final(self):
+        """Na missão concluída: o total de estrelas das 3 mansões."""
+        total = sum(self.melhores.values())
+        maximo = 3 * sum(len(m["fases"]) for m in MANSOES.values())
+        caixa = pygame.Rect(0, 0, 250, 72)
+        caixa.topright = (868, 618)
+        H.painel(self.tela, caixa, 215, borda=(255, 190, 40, 255), raio=10)
+        img = self.fonte_peq.render("ESTRELAS NA RUA", True, (255, 215, 80))
+        self.tela.blit(img, img.get_rect(midtop=(caixa.centerx, caixa.y + 10)))
+        img = self.fonte_grande.render(f"{total} / {maximo}", True, (255, 255, 255))
+        pos = img.get_rect(center=(caixa.centerx + 16, caixa.y + 47))
+        H.estrela_hud(self.tela, pos.left - 22, pos.centery, 14, True)
+        self.tela.blit(img, pos)
+
+    # ================================================================== ajudantes de desenho
+    def texto(self, msg, x, y, cor=(255, 255, 255), fonte=None):
+        img = (fonte or self.fonte_peq).render(msg, True, cor)
+        self.tela.blit(img, (x, y))
+
+    def balao(self, texto, x, y):
+        palavras, linhas, atual = texto.split(), [], ""
+        for p in palavras:
+            teste = (atual + " " + p).strip()
+            if len(teste) > 30:
+                linhas.append(atual)
+                atual = p
+            else:
+                atual = teste
+        linhas.append(atual)
+        imgs = [self.fonte_peq.render(l, True, (20, 20, 30)) for l in linhas]
+        caixa = pygame.Rect(0, 0, max(i.get_width() for i in imgs) + 16, sum(i.get_height() for i in imgs) + 12)
+        caixa.midbottom = (x, y)
+        caixa.clamp_ip(pygame.Rect(0, 0, LARGURA, ALTURA))
+        pygame.draw.rect(self.tela, (255, 255, 255), caixa, border_radius=8)
+        pygame.draw.rect(self.tela, (30, 30, 40), caixa, 2, border_radius=8)
+        yy = caixa.y + 6
+        for img in imgs:
+            self.tela.blit(img, (caixa.x + 8, yy))
+            yy += img.get_height()
+
+    # ================================================================== teclas
+    def tratar_eventos(self):
+        try:
+            eventos = pygame.event.get()
+        except SystemError:                             # bug do pygame 2.6.1 com controles
+            return
+        for e in eventos:
+            if e.type == pygame.QUIT:
+                self.rodando = False
+            elif e.type == pygame.KEYDOWN:
+                self.tecla(e.key)
+            elif e.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN) and self.modo in MENUS:
+                self.acao_menu(self.telas[self.modo].mouse(e, self.tela))
+
+    def tecla(self, k):
+        if k == pygame.K_F11:
+            self.alternar_tela_cheia()
+            return
+        if self.modo in MENUS:
+            self.acao_menu(self.telas[self.modo].tecla(k))
+            return
+        if k in (pygame.K_ESCAPE, pygame.K_p) and self.modo in ("rua", "mansao"):
+            self.pausar()
+            return
+        if k == pygame.K_m:
+            self.hud.avisar("Som desligado" if self.sons.alternar_mudo() else "Som ligado")
+            return
+        if k == pygame.K_F2:                            # apresentação: entra na próxima mansão
+            proxima = (self.indice_fase + 1) % len(FASES) if self.modo != "rua" else self.indice_fase
+            porta = next(pid for pid, m in MANSOES.items() if proxima in m["fases"])
+            self.comecar_fase(proxima, porta)
+            self.sons.tocar("atalho")
+            return
+        if self.modo == "rua":
+            if k == pygame.K_e:
+                p = self.porta_perto()
+                if p and not self.liberada(p["id"]):
+                    self.sons.tocar("vazio")
+                    self.hud.avisar(self.aviso_trancada(p["id"]), 3.0)
+                elif p:
+                    self.entrar(p["id"])
+        elif self.modo == "escolha":
+            e = self.escolha
+            if k in (pygame.K_LEFT, pygame.K_a):
+                e["indice"] = (e["indice"] - 1) % len(e["fases"])
+                self.sons.tocar("clique")
+            elif k in (pygame.K_RIGHT, pygame.K_d):
+                e["indice"] = (e["indice"] + 1) % len(e["fases"])
+                self.sons.tocar("clique")
+            elif pygame.K_1 <= k <= pygame.K_9 and k - pygame.K_1 < len(e["fases"]):
+                self.comecar_fase(e["fases"][k - pygame.K_1], e["porta"])
+            elif k in (pygame.K_RETURN, pygame.K_e, pygame.K_SPACE):
+                self.comecar_fase(e["fases"][e["indice"]], e["porta"])
+            elif k == pygame.K_ESCAPE:
+                self.modo = "rua"
+        elif self.modo == "mansao":
+            if self.hud.intro_ativa and k != pygame.K_F3:
+                self.hud.pular_intro()
+                return
+            if k == pygame.K_F1:
+                self.depurar = not self.depurar
+            elif k == pygame.K_F3:
+                self.carregar_fase()
+                self.sons.tocar("atalho")
+            elif k == pygame.K_F4:
+                self.imortal = not self.imortal
+                self.hud.avisar("Modo imortal " + ("LIGADO" if self.imortal else "desligado"))
+            elif k == pygame.K_i:
+                self.hud.alternar_lista()
+            elif k == pygame.K_e and self.estado == "jogando":
+                if self.na_saida() and not self.transicao.ativa:
+                    self.sair_da_mansao()
+                else:
+                    self.usar_elevador(+1)
+            elif k == pygame.K_q and self.estado == "jogando":
+                self.usar_elevador(-1)
+
+    # ================================================================== laço principal
+    def atualizar(self, dt):
+        if self.modo in MENUS:
+            for t in self.telas.values():
+                if isinstance(t, TelaArte):
+                    t.atualizar(dt)
+            self.sons.atualizar_trilha(dt, 0)
+        elif self.modo in ("rua", "escolha"):
+            self.atualizar_rua(dt)
+        elif self.modo == "mansao":
+            self.atualizar_mansao(dt)
+
+    def desenhar(self):
+        if self.modo in MENUS:
+            self.desenhar_menus()
+        elif self.modo in ("rua", "escolha"):
+            self.desenhar_rua()
+        else:
+            self.desenhar_mansao()
+        pygame.display.flip()
+
+    def rodar(self):
+        while self.rodando:
+            dt = min(self.relogio.tick(FPS) / 1000, 0.05)
+            self.tratar_eventos()
+            self.atualizar(dt)
+            self.desenhar()
+        pygame.quit()
+
+
+if __name__ == "__main__":
+    Jogo().rodar()
