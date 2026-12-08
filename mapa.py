@@ -1,4 +1,4 @@
-from cmath import rect
+
 import json
 import pygame
 
@@ -16,8 +16,14 @@ class Andar:
         self.salas = []
         self.itens_livres = []
         self.esconderijos = []
+        self.passagens = []
+        self.pontos = {}
         self.cameras = []
         self.patrulhas = []
+        self.portas = {}
+        self.entregas = {}
+        self.inicios = {}
+        self.saida = None
         self.elevador = None
         self.visual_elevador = "porta"
         self.entrega = None
@@ -39,7 +45,17 @@ class Andar:
                 elif classe == "item_livre":
                     self.itens_livres.append(rect)
                 elif classe == "inicio":
-                    self.inicio = (obj["x"], obj["y"])
+                    if "mansao" in props:
+                        self.inicios[props["mansao"]] = (obj["x"], obj["y"])
+                    else:
+                        self.inicio = (obj["x"], obj["y"])
+                elif classe == "entrega":
+                    self.entrega = rect   
+                    self.entregas[props.get("mansao", "")] = rect 
+                elif classe == "porta":
+                    self.portas[props.get("mansao", "")] = rect
+                elif classe == "saida":
+                    self.saida = rect
                 elif classe == "esconderijo":
                     self.esconderijos.append({"nome": obj["name"], "rect": rect,"tipo": props.get("tipo", "gaveta"),"tempo_busca": props.get("tempo_busca", 1.0)})
                 elif classe == "camera":
@@ -47,11 +63,22 @@ class Andar:
                 elif classe == "patrulha":
                     pontos =[(obj["x"] + p["x"], obj["y"] + p["y"]) for p in obj["polyline"]]
                     self.patrulhas.append({"quem": props.get("quem", "seguranca"), "pontos": pontos})
+                elif classe == "passagem":
+                    self.passagens.append({
+                        "nome": obj["name"],
+                        "rect": rect,
+                        "destino": props.get("destino", ""),
+                        "senha": props.get("senha", False),
+                    })
+                elif classe == "ponto":
+                    self.pontos[obj["name"]] = (
+                        int(obj["x"] + obj.get("width", 0) / 2),
+                        int(obj["y"] + obj.get("height", 0) / 2),
+                    )
                 elif classe == "elevador":
                     self.elevador = rect
                     self.visual_elevador = props.get("visual", "porta")
-                elif classe == "entrega":
-                    self.entrega = rect
+
 
 
     def patrulhas_da_fase(self, fase):

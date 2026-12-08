@@ -8,7 +8,7 @@
  "tilewidth": 32,
  "tileheight": 32,
  "infinite": false,
- "nextobjectid": 162,
+ "nextobjectid": 160,
  "nextlayerid": 2,
  "properties": [
   {
@@ -1332,17 +1332,6 @@
      "visible": true
     },
     {
-     "id": 119,
-     "name": "",
-     "type": "parede",
-     "x": 716,
-     "y": 900,
-     "width": 46,
-     "height": 42,
-     "rotation": 0,
-     "visible": true
-    },
-    {
      "id": 120,
      "name": "Cápsulas",
      "type": "sala",
@@ -1973,10 +1962,10 @@
      "id": 153,
      "name": "Câmera 1",
      "type": "camera",
-     "x": 1000,
-     "y": 512,
-     "width": 500,
-     "height": 140,
+     "x": 1060,
+     "y": 502,
+     "width": 200,
+     "height": 100,
      "rotation": 0,
      "visible": true,
      "properties": [
@@ -2001,10 +1990,10 @@
      "id": 154,
      "name": "Câmera 2",
      "type": "camera",
-     "x": 1250,
-     "y": 920,
-     "width": 270,
-     "height": 110,
+     "x": 1360,
+     "y": 760,
+     "width": 156,
+     "height": 280,
      "rotation": 0,
      "visible": true,
      "properties": [
@@ -2156,7 +2145,7 @@
      ]
     },
     {
-     "id": 160,
+     "id": 119,
      "name": "",
      "type": "inicio",
      "x": 800,
@@ -2168,13 +2157,13 @@
      "point": true
     },
     {
-     "id": 161,
-     "name": "Caixa de correio secreta",
-     "type": "entrega",
-     "x": 716,
-     "y": 900,
-     "width": 46,
-     "height": 42,
+     "id": 159,
+     "name": "porta",
+     "type": "saida",
+     "x": 744,
+     "y": 980,
+     "width": 112,
+     "height": 50,
      "rotation": 0,
      "visible": true
     }

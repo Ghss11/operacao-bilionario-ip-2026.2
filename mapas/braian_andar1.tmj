@@ -99,7 +99,7 @@
      "rotation": 0,
      "visible": true
     },
-      {
+    {
      "id": 99,
      "name": "",
      "type": "parede",
@@ -110,7 +110,7 @@
      "rotation": 0,
      "visible": true
     },
-        {
+    {
      "id": 100,
      "name": "",
      "type": "parede",
@@ -215,7 +215,7 @@
      "type": "parede",
      "x": 1055,
      "y": 735,
-     "width":355,
+     "width": 355,
      "height": 12,
      "rotation": 0,
      "visible": true
@@ -594,7 +594,6 @@
      "rotation": 0,
      "visible": true
     },
-
     {
      "id": 49,
      "name": "",
@@ -1296,9 +1295,9 @@
      "name": "Câmera 2",
      "type": "camera",
      "x": 600,
-     "y": 470,
+     "y": 520,
      "width": 400,
-     "height": 120,
+     "height": 460,
      "rotation": 0,
      "visible": true,
      "properties": [

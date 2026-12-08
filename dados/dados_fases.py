@@ -167,19 +167,39 @@ FALAS = {
     "robo": ["BIP! Intrusa detectada... brincadeira, era um farelo.", "BIP BIP. Sujeira nível bilionário."],
 }
 
-# Quanto cada tipo de ameaça enche a barra (por segundo, vendo a jogadora)
-DESCONFIANCA = {"camera": 18, "seguranca": 24, "marido": 18, "esposa": 26, "jesen": 26, "robo": 30}
-ALCANCE_VISAO = {"seguranca": 230, "marido": 200, "esposa": 230, "jesen": 230, "robo": 90}
-VELOCIDADE_NPC = {"seguranca": 75, "marido": 55, "esposa": 65, "jesen": 60, "robo": 95}
+# ARMADILHAS E DESCONFIANÇA (parte do Tiago: entidades/npc.py, camera_seguranca.py, desconfianca.py)
+# A barra só sobe quando a jogadora é FLAGRADA VASCULHANDO (segurando ESPAÇO num esconderijo):
+#   - NPCs veem num semicírculo de 180° para a frente (o robô aspirador vê 360°)
+#   - câmeras ligam e desligam; desligadas por 1.3x o tempo de vasculhar o móvel que elas cobrem
+# Quanto cada tipo de ameaça enche a barra (por segundo, flagrando a jogadora)
+DESCONFIANCA = {"camera": 18, "seguranca": 26, "marido": 28, "esposa": 28, "jesen": 30, "robo": 16}
+ALCANCE_VISAO = {"seguranca": 210, "marido": 190, "esposa": 190, "jesen": 210, "robo": 150}
+VELOCIDADE_NPC = {"seguranca": 70, "marido": 60, "esposa": 60, "jesen": 65, "robo": 55}
+FATOR_TEMPO_CAMERA_DESLIGADA = 1.3     # câmera desligada = 1.3x o tempo de vasculhar
+TEMPO_VASCULHAR_PADRAO = 1.5
+TAXA_DESCIDA_DESCONFIANCA = 1.5        # a barra desce devagar quando ninguém flagra (pontos/seg)
+
+# SENHAS (cofres e sala secreta): cada mansão sorteia uma senha de 4 dígitos para os cofres.
+# A sala secreta (a "passagem" do mapa, atrás do quadro da cozinha do Jesen) tem outra senha.
+# As senhas ficam escritas em papéis escondidos em gavetas/armários da própria mansão.
+DIGITOS_SENHA = 4
+DESCONFIANCA_SENHA_ERRADA = 8          # errar a senha faz barulho: a barra sobe isso
+PISTAS = {
+    "cofre": ["Post-it colado embaixo da gaveta: 'cofre = {senha}'. Segurança de bilionário.",
+              "Anotado na mão, num guardanapo: '{senha}' (não é o telefone, é o cofre).",
+              "Um papel escrito 'SENHA DO COFRE: {senha}. NÃO ESQUECER DE ESCONDER'."],
+    "sala": ["Bilhete dobrado: 'o quadro da cozinha abre com {senha}'.",
+             "Escrito atrás de uma foto: 'quarto secreto: {senha}'. Muito discreto."],
+}
 
 # Créditos da tela inicial: (nome, o que fez). Troquem/completem com os nomes da equipe.
 CREDITOS = [
-    ("Josiel", "HUD, fases, sons e atalhos"),
+    ("Josiel", "HUD, fases, sons, rua, estrelas e telas"),
     ("Miguel", "Mapas e personagens"),
-    ("Gabriel", "Tela inicial e cenas"),
-    ("Integrante 4", "(preencher)"),
-    ("Integrante 5", "(preencher)"),
-    ("Integrante 6", "(preencher)"),
+    ("Madi", "Mapas, câmera das salas e transições"),
+    ("Tiago", "Armadilhas, NPCs e desconfiança"),
+    ("Gabriel", "Estrutura, coleta e senhas (cofre e sala secreta)"),
+    ("Louro", "(preencher)"),
 ]
 CREDITOS_EXTRAS = [
     "Sprites e peças de cenário: Liberated Pixel Cup (LPC), CC-BY-SA - ver CREDITOS_LPC.txt",

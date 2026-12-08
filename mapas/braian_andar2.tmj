@@ -363,7 +363,6 @@
      "rotation": 0,
      "visible": true
     },
-
     {
      "id": 30,
      "name": "",
@@ -441,7 +440,6 @@
      "rotation": 0,
      "visible": true
     },
-
     {
      "id": 102,
      "name": "",
@@ -1306,9 +1304,9 @@
      "name": "Câmera 2",
      "type": "camera",
      "x": 1110,
-     "y": 200,
-     "width": 180,
-     "height": 220,
+     "y": 80,
+     "width": 440,
+     "height": 340,
      "rotation": 0,
      "visible": true,
      "properties": [
