@@ -953,18 +953,19 @@ class Jogo:
         for npc in self.npcs.get(self.nome_andar, []):
             if npc.tempo_fala > 0:
                 r = cam.aplicar(npc.rect)
-                self.balao(npc.fala, r.centerx, r.top - round(58 * e))
+                self.balao(npc.fala, r.centerx, r.top - round(58 * e), y_abaixo=r.bottom)
         alvo = cam.aplicar(self.jogadora.rect)
         alvo = pygame.Rect(alvo.centerx - round(22 * e), alvo.bottom - round(64 * e), round(44 * e), round(66 * e))
         if self.scanner:
             self.scanner.desenhar(self.tela, alvo)
         if self.fala_jogadora:
-            self.balao(self.fala_jogadora[0], alvo.centerx, alvo.top - 10)
+            self.balao(self.fala_jogadora[0], alvo.centerx, alvo.top - 10, y_abaixo=alvo.bottom)
         if self.fala_quadro:
             for p in self.passagens:
                 if p["andar"] == self.nome_andar:
                     r = cam.aplicar(p["passagem"]["rect"])
-                    self.balao(self.fala_quadro[0], r.centerx, r.top - 6, cor=(255, 225, 225), borda=(200, 30, 40))
+                    self.balao(self.fala_quadro[0], r.centerx, r.top - 6, cor=(255, 225, 225), borda=(200, 30, 40),
+                               y_abaixo=r.bottom)
         if self.depurar:
             desenhar_colisores(self.tela, cam, self.andar, self.fase.get("fase_jesen") or self.fase["numero"],
                                self.jogadora.rect, self.fonte_depurar)
@@ -1054,7 +1055,9 @@ class Jogo:
         img = (fonte or self.fonte_peq).render(msg, True, cor)
         self.tela.blit(img, (x, y))
 
-    def balao(self, texto, x, y, cor=(255, 255, 255), borda=(30, 30, 40)):
+    def balao(self, texto, x, y, cor=(255, 255, 255), borda=(30, 30, 40), y_abaixo=None):
+        """Balão de fala com a ponta em (x, y). Perto do topo da tela (onde fica o HUD),
+        se y_abaixo for dado, o balão vai para baixo da pessoa, com a ponta para cima."""
         palavras, linhas, atual = texto.split(), [], ""
         for p in palavras:
             teste = (atual + " " + p).strip()
@@ -1067,9 +1070,15 @@ class Jogo:
         imgs = [self.fonte_peq.render(l, True, (20, 20, 30)) for l in linhas]
         caixa = pygame.Rect(0, 0, max(i.get_width() for i in imgs) + 16, sum(i.get_height() for i in imgs) + 12)
         caixa.midbottom = (x, y)
+        embaixo = y_abaixo is not None and caixa.top < 60
+        if embaixo:
+            caixa.midtop = (x, y_abaixo + 12)
         caixa.clamp_ip(pygame.Rect(0, 0, LARGURA, ALTURA))
-        ponta = [(x - 7, caixa.bottom - 1), (x + 7, caixa.bottom - 1), (x, caixa.bottom + 9)]
-        if caixa.left + 10 < x < caixa.right - 10 and caixa.bottom + 9 <= ALTURA:
+        if embaixo:
+            ponta = [(x - 7, caixa.top + 1), (x + 7, caixa.top + 1), (x, caixa.top - 9)]
+        else:
+            ponta = [(x - 7, caixa.bottom - 1), (x + 7, caixa.bottom - 1), (x, caixa.bottom + 9)]
+        if caixa.left + 10 < x < caixa.right - 10 and 0 <= ponta[2][1] <= ALTURA:
             pygame.draw.polygon(self.tela, cor, ponta)
             pygame.draw.lines(self.tela, borda, False, [ponta[0], ponta[2], ponta[1]], 2)
         pygame.draw.rect(self.tela, cor, caixa, border_radius=8)

@@ -390,7 +390,7 @@ def desenhar_alarme_autodestruicao(tela, tempo, fonte_grande, fonte):
 
 def desenhar_faixa_autodestruicao(tela, tempo, fonte_titulo, fonte):
     """Na tela de DERROTA: cobre o título da arte com o motivo da derrota."""
-    caixa = pygame.Rect(0, 0, 640, 214)
+    caixa = pygame.Rect(0, 0, 660, 214)
     caixa.midtop = (tela.get_width() // 2, 14)
     pygame.draw.rect(tela, (0, 0, 0), caixa.move(0, 8), border_radius=14)
     pygame.draw.rect(tela, (16, 8, 10), caixa, border_radius=14)
@@ -403,6 +403,12 @@ def desenhar_faixa_autodestruicao(tela, tempo, fonte_titulo, fonte):
     cor = (255, int(70 * brilho), int(60 * brilho))
     titulo = fonte_titulo.render("AUTODESTRUIÇÃO!", True, cor)
     sombra = fonte_titulo.render("AUTODESTRUIÇÃO!", True, (90, 0, 0))
+    largura_max = caixa.w - 60                            # cabe sempre dentro da faixa
+    if titulo.get_width() > largura_max:
+        fator = largura_max / titulo.get_width()
+        tamanho = (largura_max, round(titulo.get_height() * fator))
+        titulo = pygame.transform.smoothscale(titulo, tamanho)
+        sombra = pygame.transform.smoothscale(sombra, tamanho)
     centro = (caixa.centerx, caixa.y + 88)
     tela.blit(sombra, sombra.get_rect(center=(centro[0] + 4, centro[1] + 5)))
     tela.blit(titulo, titulo.get_rect(center=centro))
