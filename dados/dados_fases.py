@@ -31,7 +31,7 @@ FASES = [
         "empresa": "CoinBaixa",
         "titulo": "Mansão do Braian",
         "subtitulo": "a esposa",
-        "objetivo": "Pegue os segredos cripto do Braian e saia pela caixa de correio.",
+        "objetivo": "Pegue os segredos cripto do Braian e saia da mansão pelo térreo.",
         "andares": ["braian_terreo", "braian_andar1", "braian_andar2"],
         "andar_inicial": "braian_terreo",
         "jogadora": "esposa_braian",
@@ -58,7 +58,7 @@ FASES = [
         "empresa": "Mita",
         "titulo": "Mansão do Marcos",
         "subtitulo": "a esposa",
-        "objetivo": "Pegue os segredos do Marcos e saia pela caixa de correio.",
+        "objetivo": "Pegue os segredos do Marcos e saia da mansão pelo térreo.",
         "andares": ["mita_terreo", "mita_andar1", "mita_andar2"],
         "andar_inicial": "mita_terreo",
         "jogadora": "esposa_marcos",
@@ -85,7 +85,7 @@ FASES = [
         "empresa": "NVidro",
         "titulo": "Mansão do Jesen",
         "subtitulo": "a infiltrada",
-        "objetivo": "Roube as GPUs e as jaquetas do Jesen e saia pela caixa de correio.",
+        "objetivo": "Roube as GPUs e as jaquetas do Jesen e saia da mansão pelo térreo.",
         "andares": ["jesen_subsolo", "jesen_terreo", "jesen_andar1", "jesen_andar2", "jesen_andar3"],
         "andar_inicial": "jesen_terreo",
         "jogadora": "infiltrada",
@@ -113,7 +113,7 @@ FASES = [
         "empresa": "NVidro",
         "titulo": "Mansão do Jesen",
         "subtitulo": "a esposa",
-        "objetivo": "Ache as provas de que o Jesen tem outra e saia pela caixa de correio.",
+        "objetivo": "Ache as provas de que o Jesen tem outra e saia da mansão pelo térreo.",
         "andares": ["jesen_subsolo", "jesen_terreo", "jesen_andar1", "jesen_andar2", "jesen_andar3"],
         "andar_inicial": "jesen_terreo",
         "jogadora": "esposa_jesen",
@@ -153,18 +153,24 @@ VAZIO = ["Só tinha meias.", "Um carregador de celular de 2009.", "47 manuais de
 FALAS = {
     "braian": ["Querida, o bitcoin caiu, vamos ter que vender o terceiro iate.",
                "Amor, vendi o iate pra comprar outro iate. Foi investimento.",
-               "Alguém viu minha carteira de cripto? Deixei em uma das 47 gavetas."],
+               "Alguém viu minha carteira de cripto? Deixei em uma das 47 gavetas.",
+               "O Bitcoin vai subir amanhã, eu sinto!", "Ninguém mexe nas minhas carteiras frias."],
     "marcos": ["Amor, mudei o nome da empresa de novo.",
                "Você viu o logo novo? Ficou azul, mas um azul diferente.",
-               "Querida, por que tem alguém na câmera 37? Ah, sou eu."],
+               "Querida, por que tem alguém na câmera 37? Ah, sou eu.",
+               "Onde deixei os documentos da Mita?", "Esses contratos precisam ficar trancados."],
     "esposa": ["Estranho... sumiu mais uma GPU da sala de servidores.",
-               "Por que tem pegada de salto alto no closet das jaquetas?"],
+               "Por que tem pegada de salto alto no closet das jaquetas?",
+               "O Jesen vive trancado naquele laboratório...", "Não gosto de gente mexendo nas minhas coisas."],
     "jesen": ["Amor, foi só um jantar de negócios em Taipei!",
               "Por que você tá mexendo nas minhas jaquetas? São todas iguais!",
-              "Larga esse recibo. Duas sobremesas é normal, eu como muito."],
+              "Larga esse recibo. Duas sobremesas é normal, eu como muito.",
+              "Os chips da Nvidrus estão quase prontos.", "Ninguém pode acessar o subsolo sem autorização."],
     "seguranca": ["Ninguém passa sem crachá.", "Hm? Deve ter sido o robô aspirador.",
-                  "Turno de 12 horas e nem um café..."],
-    "robo": ["BIP! Intrusa detectada... brincadeira, era um farelo.", "BIP BIP. Sujeira nível bilionário."],
+                  "Turno de 12 horas e nem um café...", "Tudo limpo por aqui.",
+                  "Setor verificado, sem movimento.", "Fique atento aos corredores."],
+    "robo": ["BIP! Intrusa detectada... brincadeira, era um farelo.", "BIP BIP. Sujeira nível bilionário.",
+             "Bip... aspirando poeira.", "Bip-bop... rota de limpeza ativa."],
 }
 
 # ARMADILHAS E DESCONFIANÇA (parte do Tiago: entidades/npc.py, camera_seguranca.py, desconfianca.py)
@@ -192,6 +198,15 @@ PISTAS = {
              "Escrito atrás de uma foto: 'quarto secreto: {senha}'. Muito discreto."],
 }
 
+# SALA SECRETA (suíte atrás do quadro da cozinha, 2º andar do Jesen):
+#   "facial": a personagem tem o rosto cadastrado e entra direto (a infiltrada, fase 3A)
+#   "senha":  a facial é negada e ela precisa digitar a senha; ERROU = AUTODESTRUIÇÃO = derrota
+ACESSO_SALA_SECRETA = {"3a": "facial", "3b": "senha"}
+FALA_FACIAL_OK = "Ainda bem que ele cadastrou a minha facial... sou horrível com senhas!"
+FALA_FACIAL_NEGADA = "FACIAL NEGADA. DIGITE A SENHA."
+# O que fica guardado dentro da sala secreta (vai para os móveis de lá primeiro)
+ITENS_SALA_SECRETA = {"3a": "GPU", "3b": "Jaqueta de couro tamanho P"}
+
 # Créditos da tela inicial: (nome, o que fez). Troquem/completem com os nomes da equipe.
 CREDITOS = [
     ("Josiel", "HUD, fases, sons, rua, estrelas e telas"),
@@ -199,7 +214,7 @@ CREDITOS = [
     ("Madi", "Mapas, câmera das salas e transições"),
     ("Tiago", "Armadilhas, NPCs e desconfiança"),
     ("Gabriel", "Estrutura, coleta e senhas (cofre e sala secreta)"),
-    ("Louro", "(preencher)"),
+    ("Louro", "Escolha de fase e recordes"),
 ]
 CREDITOS_EXTRAS = [
     "Sprites e peças de cenário: Liberated Pixel Cup (LPC), CC-BY-SA - ver CREDITOS_LPC.txt",

@@ -2,7 +2,8 @@
 # Guarda o MELHOR número de estrelas de cada fase em um arquivo (recordes.json, na pasta do jogo),
 # para o recorde continuar existindo depois de fechar e abrir o jogo.
 #
-# As fases são numeradas pelo índice de FASES (dados/dados_fases.py): 0 = Braian, 1 = Marcos, 2 = Jesen.
+# As fases são numeradas pelo índice de FASES (dados/dados_fases.py): 0 = Braian, 1 = Marcos,
+# 2 = Jesen com a infiltrada (3A) e 3 = Jesen com a esposa (3B).
 #
 # Uso na cena da fase, quando ela termina:
 #

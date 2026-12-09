@@ -21,6 +21,12 @@
 # O índice é a posição em FASES (dados/dados_fases.py): 0 = Braian, 1 = Marcos, 2 = Jesen.
 # Teclas: setas ou A/D escolhem · ENTER ou ESPAÇO confirma · mouse: passar e clicar · ESC volta ao menu.
 # As imagens ficam em assets/imagens/mansoes/ (geradas por ferramentas/gerar_mansoes.py).
+#
+# No jogo completo (teste.py) ela aparece depois de "Próxima Fase" e com TAB na rua. Extras usados lá:
+#   mostrar_todas=True   mostra as 3 mansões (as que ainda não abriram aparecem com cadeado)
+#   bloqueadas={2: "..."} índice da mansão -> texto de por que está trancada
+#   titulo / subtitulo   textos do topo · ao_voltar: função chamada no ESC · fundo: função que pinta o fundo
+#   largura / altura     tamanho da janela (o jogo completo usa 1280 x 720)
 
 import math
 import os
@@ -65,9 +71,29 @@ def desenhar_estrela(tela, centro, raio, cor):
     pygame.draw.polygon(tela, cor, pontos)
 
 
+def desenhar_cadeado(tela, cx, cy, t=1.0):
+    """Cadeado dourado (mansão trancada)."""
+    corpo = pygame.Rect(0, 0, int(16 * t), int(13 * t))
+    corpo.midtop = (cx, cy - int(2 * t))
+    alca = pygame.Rect(0, 0, int(11 * t), int(14 * t))
+    alca.midbottom = (cx, corpo.y + int(5 * t))
+    pygame.draw.ellipse(tela, (30, 30, 34), alca.inflate(4, 4), max(2, int(4 * t)))
+    pygame.draw.ellipse(tela, (200, 200, 210), alca, max(2, int(3 * t)))
+    pygame.draw.rect(tela, (30, 30, 34), corpo.inflate(4, 4), border_radius=int(3 * t))
+    pygame.draw.rect(tela, (240, 190, 50), corpo, border_radius=int(3 * t))
+    pygame.draw.circle(tela, (60, 40, 10), (cx, corpo.centery - 1), max(2, int(2 * t)))
+
+
 class TelaEscolhaFase(Cena):
-    def __init__(self, jogo, fase_concluida=1, estrelas=None, ao_escolher=None, sons=None):
+    def __init__(self, jogo, fase_concluida=1, estrelas=None, ao_escolher=None, sons=None,
+                 mostrar_todas=False, bloqueadas=None, titulo=None, subtitulo=None, ao_voltar=None,
+                 fundo=None, largura=config.LARGURA, altura=config.ALTURA):
         super().__init__(jogo)
+        self.largura, self.altura = largura, altura
+        self.bloqueadas = bloqueadas or {}
+        self.titulo, self.subtitulo = titulo, subtitulo
+        self.ao_voltar = ao_voltar
+        self.fundo = fundo
         self.fase_concluida = max(1, min(fase_concluida, len(MANSOES)))
         # Sem 'estrelas' passadas, lê o melhor resultado de cada fase do arquivo recordes.json.
         self.estrelas = estrelas if estrelas is not None else recordes.carregar()
@@ -75,9 +101,11 @@ class TelaEscolhaFase(Cena):
         self.sons = sons
 
         # Quantas mansões aparecem: a concluída + a próxima (no mínimo 2, no máximo 3).
-        self.quantidade = min(self.fase_concluida + 1, len(MANSOES))
-        # Já começa em cima da mansão nova; se ela passou de tudo, começa na primeira.
-        self.selecionada = self.fase_concluida if self.fase_concluida < len(MANSOES) else 0
+        self.quantidade = len(MANSOES) if mostrar_todas else min(self.fase_concluida + 1, len(MANSOES))
+        # Já começa em cima da mansão nova; se ela passou de tudo (ou se a nova está trancada), na primeira.
+        self.selecionada = self.fase_concluida if self.fase_concluida < self.quantidade else 0
+        if self.selecionada in self.bloqueadas:
+            self.selecionada = 0
 
         self.fonte_titulo = pygame.font.Font(None, 56)
         self.fonte_sub = pygame.font.Font(None, 30)
@@ -85,6 +113,7 @@ class TelaEscolhaFase(Cena):
         self.fonte_nome = pygame.font.Font(None, 26)
         self.fonte_tag = pygame.font.Font(None, 22)
         self.fonte_dica = pygame.font.Font(None, 24)
+        self.fonte_trava = pygame.font.Font(None, 21)
 
         self.imagens = [self._carregar_imagem(m) for m in MANSOES[:self.quantidade]]
         self.cartoes = self._calcular_cartoes()
@@ -111,7 +140,7 @@ class TelaEscolhaFase(Cena):
     def _calcular_cartoes(self):
         """Retângulos dos cartões, centralizados na janela (2 ou 3 cartões)."""
         total = self.quantidade * LARGURA_CARTAO + (self.quantidade - 1) * ESPACO
-        x = (config.LARGURA - total) // 2
+        x = (self.largura - total) // 2
         return [pygame.Rect(x + i * (LARGURA_CARTAO + ESPACO), TOPO_CARTAO, LARGURA_CARTAO, ALTURA_CARTAO)
                 for i in range(self.quantidade)]
 
@@ -127,6 +156,11 @@ class TelaEscolhaFase(Cena):
 
     def _confirmar(self):
         indice_fase = MANSOES[self.selecionada]["fase"]
+        if self.selecionada in self.bloqueadas:          # mansão ainda trancada
+            self._tocar("vazio")
+            self.aviso = self.bloqueadas[self.selecionada]
+            self.tempo_aviso = 3.0
+            return
         self._tocar("clique")
         if self.ao_escolher:
             self.ao_escolher(indice_fase)
@@ -154,7 +188,10 @@ class TelaEscolhaFase(Cena):
                 elif evento.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
                     self._confirmar()
                 elif evento.key == pygame.K_ESCAPE:
-                    self.jogo.ir_para_menu()
+                    if self.ao_voltar:
+                        self.ao_voltar()
+                    else:
+                        self.jogo.ir_para_menu()
             elif evento.type == pygame.MOUSEMOTION:
                 i = self._cartao_sob_o_mouse(evento.pos)
                 if i is not None and i != self.selecionada:
@@ -201,9 +238,18 @@ class TelaEscolhaFase(Cena):
         rect_img = pygame.Rect(rect.x + MARGEM_IMAGEM, rect.y + MARGEM_IMAGEM, *TAM_IMAGEM)
         tela.blit(self.imagens[i], rect_img)
 
+        trancada = i in self.bloqueadas
+        if trancada:                                   # imagem escurecida + cadeado + o que falta
+            veu = pygame.Surface(TAM_IMAGEM, pygame.SRCALPHA)
+            veu.fill((8, 10, 22, 175))
+            tela.blit(veu, rect_img)
+            desenhar_cadeado(tela, rect_img.centerx, rect_img.centery - 4, 2.2)
+
         # etiqueta: a mansão nova é "PRÓXIMA"; as que ela já passou são "REJOGAR"
         eh_nova = (mansao["fase"] == self.fase_concluida)
-        if eh_nova:
+        if trancada:
+            self._tag(tela, "TRANCADA", (150, 24, 30), config.BRANCO, (rect_img.x + 8, rect_img.y + 8))
+        elif eh_nova:
             self._tag(tela, "PRÓXIMA", config.DOURADO, config.PRETO, (rect_img.x + 8, rect_img.y + 8))
         else:
             self._tag(tela, "REJOGAR", (60, 66, 100), config.BRANCO, (rect_img.x + 8, rect_img.y + 8))
@@ -219,12 +265,21 @@ class TelaEscolhaFase(Cena):
         for k in range(3):
             centro = (meio + (k - 1) * 34, rect.y + 320)
             desenhar_estrela(tela, centro, 13, COR_ESTRELA if k < ganhas else COR_ESTRELA_VAZIA)
-        if jogada:
+        if trancada:
+            texto = self.bloqueadas[i]
+            cor_texto = (255, 150, 150)
+            img = self.fonte_trava.render(texto, True, cor_texto)
+            if img.get_width() > rect.w - 16:
+                img = pygame.transform.smoothscale(img, (rect.w - 16, img.get_height()))
+            tela.blit(img, img.get_rect(center=(meio, rect.y + 350)))
+            texto = None
+        elif jogada:
             texto = f"{ganhas} de 3 estrelas"
             cor_texto = COR_ESTRELA if ganhas > 0 else COR_TEXTO_SUAVE
         else:
             texto, cor_texto = "ainda não jogada", COR_TEXTO_SUAVE
-        self._texto(tela, texto, self.fonte_tag, cor_texto, (meio, rect.y + 350))
+        if texto:
+            self._texto(tela, texto, self.fonte_tag, cor_texto, (meio, rect.y + 350))
 
         # borda colorida e brilho no cartão selecionado; os outros ficam um pouco escurecidos
         if selecionado:
@@ -236,23 +291,30 @@ class TelaEscolhaFase(Cena):
             tela.blit(sombra, rect)
 
     def desenhar(self, tela):
-        tela.fill(config.AZUL_ESCURO)
+        if self.fundo:
+            self.fundo(tela)
+        else:
+            tela.fill(config.AZUL_ESCURO)
 
         # título e subtítulo mudam conforme a fase que ela acabou de passar
-        self._texto(tela, f"Fase {self.fase_concluida} concluída!", self.fonte_titulo, config.DOURADO,
-                    (config.LARGURA // 2, 60))
-        if self.fase_concluida >= len(MANSOES):
+        meio = self.largura // 2
+        self._texto(tela, self.titulo or f"Fase {self.fase_concluida} concluída!", self.fonte_titulo,
+                    config.DOURADO, (meio, 60))
+        if self.subtitulo:
+            sub = self.subtitulo
+        elif self.fase_concluida >= len(MANSOES):
             sub = "Escolha uma mansão para jogar de novo"
         elif self.fase_concluida == 1:
             sub = "Jogar de novo a primeira mansão ou avançar para a segunda?"
         else:
             sub = "Escolha em qual mansão você vai jogar"
-        self._texto(tela, sub, self.fonte_sub, config.BRANCO, (config.LARGURA // 2, 105))
+        self._texto(tela, sub, self.fonte_sub, config.BRANCO, (meio, 105))
 
         for i in range(self.quantidade):
             self._desenhar_cartao(tela, i)
 
         if self.tempo_aviso > 0:
-            self._texto(tela, self.aviso, self.fonte_dica, config.DOURADO, (config.LARGURA // 2, config.ALTURA - 64))
-        self._texto(tela, "A/D ou setas: escolher     ENTER: confirmar     ESC: menu", self.fonte_dica, COR_TEXTO_SUAVE,
-                    (config.LARGURA // 2, config.ALTURA - 30))
+            self._texto(tela, self.aviso, self.fonte_dica, config.DOURADO, (meio, self.altura - 64))
+        voltar = "voltar" if self.ao_voltar else "menu"
+        self._texto(tela, f"A/D ou setas: escolher     ENTER: confirmar     ESC: {voltar}", self.fonte_dica,
+                    COR_TEXTO_SUAVE, (meio, self.altura - 30))

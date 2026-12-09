@@ -9,18 +9,20 @@
 #   Do Josiel:  hud.py, sons.py, tela_inicial.py (menus com a arte do grupo), dados/dados_fases.py,
 #               a Rua dos Bilionários, as estrelas e as mansões trancadas.
 #   Do Gabriel: a coleta (itens sorteados nos esconderijos e no chão) e senhas.py
-#               (cofres com senha, sala secreta com senha e as pistas escondidas).
+#               (cofres com senha, leitor facial da sala secreta, autodestruição e pistas).
+#   Do Louro:   cenas/tela_escolha_fase.py (escolha de mansão com estrelas) e recordes.py
+#               (as estrelas ficam salvas em recordes.json, mesmo fechando o jogo).
 #
 # Rodar (na pasta do projeto):  python main.py   (ou  python teste.py)
 #
 # Tela inicial:  ↑ ↓ / mouse escolher · ENTER confirmar
-# Na rua:        WASD/setas andar · E entrar na mansão · ESC/P pausa
+# Na rua:        WASD/setas andar · E entrar na mansão · TAB escolher mansão · ESC/P pausa
 # Na mansão:     WASD/setas · ESPAÇO (segurar) revistar · E/Q elevador ou escada
-#                ESPAÇO no cofre / E no quadro: digitar a senha (números, ENTER, BACKSPACE, ESC)
-#                E na caixa de correio (ou na porta de saída): sair da mansão · ESC/P pausa · I tarefas · M som
+#                ESPAÇO no cofre: digitar a senha · E no quadro da cozinha do Jesen: leitor facial
+#                E na saída do térreo (caixa de correio ou porta): sair · ESC/P pausa · I tarefas · M som
 # Apresentação:  F1 depurar · F2 próxima mansão (passa as trancadas) · F3 reinicia · F4 imortal · F11 tela cheia
 #
-# ESTRELAS: achou 1/3 dos itens = 1 estrela, 2/3 = 2, todos = 3 (saindo pela caixa de correio).
+# ESTRELAS: achou 1/3 dos itens = 1 estrela, 2/3 = 2, todos = 3 (saindo da mansão pelo térreo).
 # A Mansão do Marcos abre com 2 estrelas no Braian, e a do Jesen com 2 no Marcos.
 
 import json
@@ -42,8 +44,12 @@ from depuraçao import desenhar_colisores
 from personagens import FolhaSprites, Jogadora, Direcao
 from entidades import CameraSeguranca, GerenciadorDesconfianca, criar_npc
 from dados.dados_fases import (FASES, MANSOES, RUA, VAZIO, FALAS, CREDITOS, CREDITOS_EXTRAS,
-                               ESTRELAS_PARA_LIBERAR, DESCONFIANCA_SENHA_ERRADA)
-from senhas import Fechadura, TecladoSenha, desenhar_caderninho
+                               ESTRELAS_PARA_LIBERAR, DESCONFIANCA_SENHA_ERRADA, ACESSO_SALA_SECRETA,
+                               FALA_FACIAL_OK, FALA_FACIAL_NEGADA, ITENS_SALA_SECRETA)
+from senhas import (Fechadura, TecladoSenha, ScannerFacial, desenhar_caderninho, desenhar_alarme_autodestruicao,
+                    desenhar_faixa_autodestruicao, DURACAO_AUTODESTRUICAO)
+import recordes
+from cenas.tela_escolha_fase import TelaEscolhaFase
 import hud as H
 from hud import HUD
 from sons import Sons
@@ -193,9 +199,13 @@ class Jogo:
         self.depurar = False
         self.imortal = False
         self.tela_cheia = False
-        self.melhores = {}            # índice da fase -> melhor número de estrelas
-        self.concluidas = set()       # mansões de onde a jogadora já saiu pela caixa de correio
-        self.missao_mostrada = False
+        self.melhores = recordes.carregar()   # índice da fase -> melhor nº de estrelas (salvo no arquivo)
+        self.concluidas = {porta for porta, m in MANSOES.items() if any(f in self.melhores for f in m["fases"])}
+        self.missao_mostrada = len(self.concluidas) == len(MANSOES)   # (mansões de onde ela já saiu)
+        self.motivo_derrota = "pega"
+        self.tempo_menus = 0.0
+        self.selecao = None
+        self.fonte_titulo_derrota = pygame.font.Font(None, 104)
         self.resultado = None
         self.indice_fase = 0
         self.porta_atual = "braian"
@@ -261,11 +271,12 @@ class Jogo:
         elif self.modo == "creditos":
             self.modo = "titulo"
         elif self.modo == "fase_concluida" and acao == "proxima":
-            self.proxima_mansao()
+            self.abrir_selecao()
         elif self.modo == "derrota" and acao == "tentar":
             self.comecar_fase(self.indice_fase, self.porta_atual)
         elif self.modo == "missao_concluida" and acao == "jogar_novamente":
             self.melhores, self.concluidas, self.missao_mostrada = {}, set(), False
+            recordes.salvar({})                                 # começa a missão do zero
             self.jogadora_rua.rect.center = self.rua.inicio
             self.ir_para_rua()
 
@@ -340,6 +351,39 @@ class Jogo:
         self.ir_para_rua(porta)
         self.entrar(porta)
 
+    # ================================================================== ESCOLHA DE MANSÃO (tela do Louro)
+    def abrir_selecao(self, titulo=None, subtitulo=None):
+        """Tela do Louro com as 3 mansões: estrelas de cada uma e cadeado nas que ainda não abriram."""
+        portas = list(MANSOES)
+        estrelas, bloqueadas = {}, {}
+        for i, porta in enumerate(portas):
+            if any(f in self.melhores for f in MANSOES[porta]["fases"]):
+                estrelas[i] = self.estrelas_da_mansao(porta)
+            if not self.liberada(porta):
+                ant = MANSOES[self.anterior(porta)]["titulo"].replace("Mansão do ", "")
+                bloqueadas[i] = f"Faça {ESTRELAS_PARA_LIBERAR} estrelas no {ant}"
+        concluida = portas.index(self.porta_atual) + 1 if self.modo == "fase_concluida" else max(1, len(self.concluidas))
+        self.selecao = TelaEscolhaFase(self, fase_concluida=concluida, estrelas=estrelas, sons=self.sons,
+                                       ao_escolher=self.escolheu_mansao, ao_voltar=self.voltar_da_selecao,
+                                       mostrar_todas=True, bloqueadas=bloqueadas, titulo=titulo, subtitulo=subtitulo,
+                                       fundo=lambda t: self.telas["titulo"].desenhar_fundo(t, escurecer=190),
+                                       largura=LARGURA, altura=ALTURA)
+        self.modo = "selecao"
+
+    def escolheu_mansao(self, indice):
+        porta = list(MANSOES)[indice]
+        self.selecao = None
+        self.ir_para_rua(porta)
+        self.entrar(porta)
+
+    def voltar_da_selecao(self):
+        self.selecao = None
+        self.ir_para_rua(self.porta_atual)
+
+    def ir_para_menu(self):                             # (a tela do Louro chama isto no ESC, se não tiver ao_voltar)
+        self.selecao = None
+        self.ir_para_titulo()
+
     def atualizar_rua(self, dt):
         if self.modo == "rua":
             self.jogadora_rua.mover(dt, pygame.key.get_pressed(), self.rua.paredes)
@@ -386,7 +430,8 @@ class Jogo:
         self.hud.desenhar_rua(self.tela, "Rua dos Bilionários", total, maximo)
         if self.modo == "escolha":
             self.desenhar_escolha()
-        self.texto("WASD andar · E entrar · F2 próxima mansão · M som · ESC pausa", 12, ALTURA - 24, (160, 165, 190))
+        self.texto("WASD andar · E entrar · TAB mansões · F2 próxima mansão · M som · ESC pausa", 12, ALTURA - 24,
+                   (160, 165, 190))
 
     def desenhar_escolha(self):
         """Na porta do Jesen: com qual personagem jogar."""
@@ -394,7 +439,7 @@ class Jogo:
         escuro.fill((0, 0, 0, 170))
         self.tela.blit(escuro, (0, 0))
         e = self.escolha
-        caixa = pygame.Rect(0, 0, 260 * len(e["fases"]) + 40, 330)
+        caixa = pygame.Rect(0, 0, 260 * len(e["fases"]) + 40, 360)
         caixa.center = (LARGURA // 2, ALTURA // 2)
         H.painel(self.tela, caixa, 235, borda=(118, 210, 30, 255), raio=16)
         titulo = self.fonte_grande.render(MANSOES[e["porta"]]["titulo"], True, (255, 255, 255))
@@ -403,7 +448,7 @@ class Jogo:
         self.tela.blit(sub, sub.get_rect(midtop=(caixa.centerx, caixa.y + 58)))
         for k, indice in enumerate(e["fases"]):
             fase = FASES[indice]
-            r = pygame.Rect(caixa.x + 20 + k * 260, caixa.y + 92, 240, 190)
+            r = pygame.Rect(caixa.x + 20 + k * 260, caixa.y + 92, 240, 220)
             escolhido = k == e["indice"]
             pygame.draw.rect(self.tela, (40, 46, 62) if escolhido else (26, 30, 42), r, border_radius=12)
             pygame.draw.rect(self.tela, fase["cor_hud"] if escolhido else (80, 86, 106), r, 3 if escolhido else 1, border_radius=12)
@@ -412,7 +457,12 @@ class Jogo:
             self.tela.blit(img, img.get_rect(midtop=(r.centerx, r.y - 6)))
             nome = self.fonte_grande.render(fase["subtitulo"].capitalize(), True, fase["cor_hud"])
             self.tela.blit(nome, nome.get_rect(midtop=(r.centerx, r.y + 116)))
-            H.fileira_estrelas(self.tela, r.centerx, r.y + 166, self.melhores.get(indice, 0), r=9)
+            acesso = ACESSO_SALA_SECRETA.get(fase.get("fase_jesen"))
+            if acesso:
+                linha = "Sala secreta: tem a facial" if acesso == "facial" else "Sala secreta: precisa da senha"
+                img = self.fonte_peq.render(linha, True, (190, 196, 214))
+                self.tela.blit(img, img.get_rect(midtop=(r.centerx, r.y + 156)))
+            H.fileira_estrelas(self.tela, r.centerx, r.y + 196, self.melhores.get(indice, 0), r=9)
             self.tela.blit(self.fonte_peq.render(str(k + 1), True, (150, 156, 176)), (r.x + 10, r.y + 8))
         dica = self.fonte_peq.render("← → ou 1/2 escolher · ENTER entrar · ESC voltar", True, (150, 156, 176))
         self.tela.blit(dica, dica.get_rect(midbottom=(caixa.centerx, caixa.bottom - 14)))
@@ -442,19 +492,24 @@ class Jogo:
         self.gerente = GerenciadorDesconfianca()          # barra de desconfiança (Tiago)
         self.criar_npcs()
         self.criar_cameras()
+        self.preparar_passagens()
         self.sortear_itens()
         self.criar_fechaduras()
         self.coletados = {d["nome"]: 0 for d in self.fase["itens"]}
         self.dados_itens = {d["nome"]: d for d in self.fase["itens"]}
         self.busca = None                 # [andar, índice do esconderijo, progresso]
         self.teclado = None               # janela de digitar senha (quando aberta)
+        self.scanner = None               # leitor facial do quadro (quando lendo)
+        self.fala_jogadora = None         # [texto, tempo] balão em cima da jogadora
+        self.fala_quadro = None           # [texto, tempo] balão do leitor do quadro
+        self.tempo_auto = 0.0             # contagem da autodestruição
         self.pendente = None
         self.transicao = Transicao(LARGURA, ALTURA)
         self.estado = "jogando"           # jogando / perdeu
         self.tempo_pega = 0.0
         self.estrelas_antes = 0
         self.alertou = False
-        fase_hud = dict(self.fase, mensagem_final="Tudo pego! Saia pela caixa de correio para ganhar 3 estrelas.")
+        fase_hud = dict(self.fase, mensagem_final="Tudo pego! Saia da mansão pelo térreo para ganhar 3 estrelas.")
         self.hud.iniciar_fase(fase_hud)
         self.hud.mudar_andar(self.titulo_andar())
         self.sons.iniciar_trilha()
@@ -498,6 +553,15 @@ class Jogo:
         itens = [Item(d) for d in self.fase["itens"] for _ in range(d["quantidade"])]
         random.shuffle(vagas)
         self.conteudo, self.no_chao, self.revistados = {}, [], set()
+        # O que o dono esconde na SALA SECRETA vai para os móveis de lá
+        nome_secreto = ITENS_SALA_SECRETA.get(self.fase.get("fase_jesen"))
+        na_secreta = [v for v in vagas if v[0] == "esconderijo" and self.na_sala_secreta(v[1], v[2])]
+        for item in [i for i in itens if i.nome == nome_secreto]:
+            if na_secreta:
+                vaga = na_secreta.pop()
+                vagas.remove(vaga)
+                itens.remove(item)
+                self.conteudo[(vaga[1], vaga[2])] = item
         # Os itens RAROS vão primeiro para dentro de um cofre (que precisa de senha)
         cofres = [v for v in vagas if v[0] == "esconderijo" and self.eh_cofre(v[1], v[2])]
         for item in [i for i in itens if i.tipo == "raro"]:
@@ -527,32 +591,40 @@ class Jogo:
         lado_de_cima = (passagem["rect"].centerx, passagem["rect"].top - 20)
         return next(((n, r) for n, r in andar.salas if r.collidepoint(lado_de_cima)), (None, None))
 
-    def criar_fechaduras(self):
-        """Uma senha para todos os cofres da mansão + uma senha para cada passagem secreta.
-        As senhas ficam em pistas (papéis) escondidas em esconderijos vazios."""
-        self.fechadura_cofre = None
-        self.passagens = []               # [andar, passagem, fechadura, nome da sala secreta]
-        if any(self.eh_cofre(n, i) for n, a in self.andares.items() for i in range(len(a.esconderijos))):
-            self.fechadura_cofre = Fechadura("cofre", "Cofres")
-        salas_secretas = []               # (andar, rect) — Rect não pode ir num set
+    def preparar_passagens(self):
+        """Acha as passagens secretas de cada andar e a sala que fica do outro lado delas."""
+        acesso = ACESSO_SALA_SECRETA.get(self.fase.get("fase_jesen"), "senha")
+        self.passagens = []               # {andar, passagem, sala, rect da sala, acesso, fechadura}
         for nome, andar in self.andares.items():
             for p in andar.passagens:
                 senha = p["senha"] if isinstance(p["senha"], str) and p["senha"].isdigit() else None
                 sala, rect = self.sala_secreta_da(andar, p)
-                self.passagens.append({"andar": nome, "passagem": p, "sala": sala,
-                                       "fechadura": Fechadura("sala", "Sala secreta", senha)})
-                if rect:
-                    salas_secretas.append((nome, rect))
-        # Onde as pistas podem ficar: esconderijo sem item, que não é cofre e fora das salas secretas
+                self.passagens.append({"andar": nome, "passagem": p, "sala": sala, "rect_sala": rect,
+                                       "acesso": acesso,
+                                       "fechadura": Fechadura("sala", "Sala secreta", senha,
+                                                              precisa_senha=acesso == "senha")})
+
+    def na_sala_secreta(self, nome_andar, i):
+        e = self.andares[nome_andar].esconderijos[i]
+        return any(p["andar"] == nome_andar and p["rect_sala"] and p["rect_sala"].colliderect(e["rect"])
+                   for p in self.passagens)
+
+    def criar_fechaduras(self):
+        """Uma senha para todos os cofres da mansão (+ a da sala secreta, quando ela precisa de senha).
+        As senhas ficam em pistas (papéis) escondidas em esconderijos vazios fora da sala secreta."""
+        self.fechadura_cofre = None
+        if any(self.eh_cofre(n, i) for n, a in self.andares.items() for i in range(len(a.esconderijos))):
+            self.fechadura_cofre = Fechadura("cofre", "Cofres")
         livres = []
         for nome, andar in self.andares.items():
             for i, e in enumerate(andar.esconderijos):
-                dentro_secreta = any(n == nome and r.colliderect(e["rect"]) for n, r in salas_secretas)
-                if (nome, i) not in self.conteudo and e["tipo"] != "cofre" and not dentro_secreta:
+                if (nome, i) not in self.conteudo and e["tipo"] != "cofre" and not self.na_sala_secreta(nome, i):
                     livres.append((nome, i))
         random.shuffle(livres)
         self.pistas = {}                  # (andar, índice do esconderijo) -> fechadura
         for f in self.fechaduras():
+            if not f.precisa_senha:
+                continue
             if livres:
                 self.pistas[livres.pop()] = f
             else:
@@ -581,24 +653,63 @@ class Jogo:
             return i
         return None
 
-    def abrir_teclado(self, fechadura, titulo, subtitulo):
-        self.teclado = TecladoSenha(fechadura, titulo, subtitulo)
+    def abrir_teclado(self, fechadura, titulo, subtitulo, perigo=False):
+        self.teclado = TecladoSenha(fechadura, titulo, subtitulo, perigo)
         self.busca = None
         self.sons.tocar("clique")
 
-    def tecla_no_teclado(self, evento):
-        resultado = self.teclado.tecla(evento)
-        if resultado in ("certa", "fechou"):
-            self.teclado = None
-        if resultado == "certa":
+    def usar_quadro(self, p):
+        """E no quadro: o leitor facial lê o rosto da jogadora (3A reconhece, 3B nega)."""
+        self.scanner = ScannerFacial(reconhece=p["acesso"] == "facial")
+        self.scanner.passagem = p
+        self.busca = None
+        self.sons.tocar("atalho")
+
+    def fim_do_scanner(self):
+        p = self.scanner.passagem
+        reconheceu = self.scanner.reconhece
+        self.scanner = None
+        if reconheceu:                                  # infiltrada: entra direto
+            p["fechadura"].aberta = True
+            self.fala_jogadora = [FALA_FACIAL_OK, 4.5]
+            self.hud.avisar("Facial reconhecida! A passagem abriu.", 3.0)
             self.sons.tocar("raro")
-            self.hud.avisar("Senha certa! Aberto.", 2.5)
+        else:                                           # esposa: senha, sem segunda chance
+            self.fala_quadro = [FALA_FACIAL_NEGADA, 2.5]
+            self.abrir_teclado(p["fechadura"], "Leitor do quadro: " + FALA_FACIAL_NEGADA.split(".")[0],
+                               "Digite a senha da sala secreta", perigo=True)
+
+    def resultado_do_teclado(self, resultado):
+        if resultado in ("certa", "fechou"):
+            perigo = self.teclado.perigo
+            self.teclado = None
+            if resultado == "certa":
+                self.sons.tocar("raro")
+                self.hud.avisar("Senha certa! A passagem abriu." if perigo else "Senha certa! Cofres abertos.", 3.0)
         elif resultado == "errada":
+            if self.teclado.perigo:                     # sala secreta: AUTODESTRUIÇÃO
+                self.teclado = None
+                self.iniciar_autodestruicao()
+                return
             self.sons.tocar("vazio")
             if not self.imortal:
                 self.desconfianca += DESCONFIANCA_SENHA_ERRADA
-        elif evento.key not in (pygame.K_ESCAPE,):
+        elif resultado is None:
             self.sons.tocar("clique")
+
+    def tecla_no_teclado(self, evento):
+        self.resultado_do_teclado(self.teclado.tecla(evento))
+
+    def mouse_no_teclado(self, evento):
+        resultado = self.teclado.mouse(evento)
+        if resultado != "fora":
+            self.resultado_do_teclado(resultado)
+
+    def iniciar_autodestruicao(self):
+        self.estado = "autodestruicao"
+        self.tempo_auto = 0.0
+        self.alarmes_tocados = 0
+        self.sons.tocar("flagrado")
 
     def achou_pista(self, nome_esconderijo, fechadura):
         fechadura.descoberta = True
@@ -689,12 +800,15 @@ class Jogo:
         self.hud.item_coletado(self.dados_itens[item.nome], mensagem=item.mensagem, origem=origem)
         self.sons.tocar("raro" if item.tipo == "raro" else "coletar")
 
-    def sair_da_mansao(self, pega=False):
+    def sair_da_mansao(self, pega=False, motivo="pega"):
+        self.motivo_derrota = motivo
         estrelas = 0 if pega else H.estrelas_por_itens(self.achados(), self.total_itens)
         recorde = self.melhores.get(self.indice_fase, 0)
         proxima = self.proxima_porta(self.porta_atual)
         tinha_proxima = self.liberada(proxima)
         self.melhores[self.indice_fase] = max(recorde, estrelas)
+        if not pega:
+            recordes.registrar(self.indice_fase, estrelas)     # salva no recordes.json (Louro)
         tem_proxima = self.liberada(proxima)
         self.resultado = {"estrelas": estrelas, "achados": self.achados(), "total": self.total_itens,
                           "pontos": self.hud.pontos, "recorde": recorde,
@@ -715,8 +829,27 @@ class Jogo:
         if self.transicao.atualizar(dt) and self.pendente:      # a porta fechou: troca de andar
             self.trocar_andar(self.pendente)
             self.pendente = None
-        if self.teclado:                                # digitando senha: o jogo espera
+        for fala in (self.fala_jogadora, self.fala_quadro):
+            if fala:
+                fala[1] -= dt
+        if self.fala_jogadora and self.fala_jogadora[1] <= 0:
+            self.fala_jogadora = None
+        if self.fala_quadro and self.fala_quadro[1] <= 0:
+            self.fala_quadro = None
+        if self.estado == "autodestruicao":             # errou a senha da sala secreta
+            self.tempo_auto += dt
+            if self.tempo_auto >= self.alarmes_tocados * 0.8:
+                self.sons.tocar("alerta")
+                self.alarmes_tocados += 1
+            if self.tempo_auto >= DURACAO_AUTODESTRUICAO:
+                self.sair_da_mansao(pega=True, motivo="autodestruicao")
+                return
+        elif self.teclado:                              # digitando senha: o jogo espera
             self.teclado.atualizar(dt)
+        elif self.scanner:                              # leitor facial lendo: o jogo espera
+            self.scanner.atualizar(dt)
+            if self.scanner.terminou:
+                self.fim_do_scanner()
         elif self.estado == "jogando" and not self.transicao.ativa and not self.hud.intro_ativa:
             self.atualizar_jogo(dt)
         if self.estado == "perdeu":                     # pega: mostra a derrota depois de um instante
@@ -724,13 +857,13 @@ class Jogo:
             if self.tempo_pega > 1.2:
                 self.sair_da_mansao(pega=True)
                 return
-        elif not self.transicao.ativa and not self.teclado:
+        elif self.estado == "jogando" and not self.transicao.ativa and not self.teclado and not self.scanner:
             i = self.esconderijo_perto()
             if self.na_saida():
                 n = H.estrelas_por_itens(self.achados(), self.total_itens)
                 self.hud.dica("E", f"Sair da mansão com {n} de 3 estrelas")
             elif self.passagem_perto():
-                self.hud.dica("E", "Esse quadro tem um teclado escondido... digitar senha")
+                self.hud.dica("E", "Examinar o quadro... tem um leitor facial escondido!")
             elif self.cofre_trancado_perto() is not None:
                 self.hud.dica("ESPAÇO", "Cofre trancado: digitar a senha (" + self.andar.esconderijos[i]["nome"] + ")")
             elif i is not None:
@@ -793,9 +926,14 @@ class Jogo:
         e = cam.escala
         for c in self.cameras.get(self.nome_andar, []):  # áreas das câmeras ligadas (Tiago)
             c.desenhar(self.tela, cam)
-        for p in self.passagens:                        # quadro da sala secreta: brilha se já tem a senha
-            if p["andar"] == self.nome_andar and not p["fechadura"].aberta and p["fechadura"].descoberta:
-                r = cam.aplicar(p["passagem"]["rect"])
+        for p in self.passagens:                        # quadro da sala secreta
+            if p["andar"] != self.nome_andar:
+                continue
+            r = cam.aplicar(p["passagem"]["rect"])
+            if p["fechadura"].aberta:                   # aberta: vira uma passagem escura no lugar do quadro
+                pygame.draw.rect(self.tela, (18, 14, 12), r)
+                pygame.draw.rect(self.tela, (120, 90, 50), r, max(1, round(2 * e)))
+            elif p["fechadura"].descoberta and p["fechadura"].precisa_senha:
                 pygame.draw.rect(self.tela, (255, 215, 80), r, max(1, round(3 * e)), border_radius=4)
         for nome, rect, item in self.no_chao:           # itens à vista
             if nome == self.nome_andar:
@@ -817,6 +955,17 @@ class Jogo:
             if npc.tempo_fala > 0:
                 r = cam.aplicar(npc.rect)
                 self.balao(npc.fala, r.centerx, r.top - round(58 * e))
+        alvo = cam.aplicar(self.jogadora.rect)
+        alvo = pygame.Rect(alvo.centerx - round(22 * e), alvo.bottom - round(64 * e), round(44 * e), round(66 * e))
+        if self.scanner:
+            self.scanner.desenhar(self.tela, alvo)
+        if self.fala_jogadora:
+            self.balao(self.fala_jogadora[0], alvo.centerx, alvo.top - 10)
+        if self.fala_quadro:
+            for p in self.passagens:
+                if p["andar"] == self.nome_andar:
+                    r = cam.aplicar(p["passagem"]["rect"])
+                    self.balao(self.fala_quadro[0], r.centerx, r.top - 6, cor=(255, 225, 225), borda=(200, 30, 40))
         if self.depurar:
             desenhar_colisores(self.tela, cam, self.andar, self.fase.get("fase_jesen") or self.fase["numero"],
                                self.jogadora.rect, self.fonte_depurar)
@@ -827,7 +976,7 @@ class Jogo:
         self.tela.set_clip(None)
         self.hud.desenhar(self.tela)
         desenhar_caderninho(self.tela, self.fechaduras(), self.fonte_peq, 12, ALTURA - 32, self.depurar)
-        self.texto("E na caixa de correio: sair · ESC pausa · I tarefas · M som · F1 depurar · F3 reiniciar",
+        self.texto("E na saída do térreo: sair · ESC pausa · I tarefas · M som · F1 depurar · F3 reiniciar",
                    12, ALTURA - 24, (160, 165, 190))
         if self.imortal:
             self.texto("IMORTAL", LARGURA - 90, ALTURA - 24, (120, 255, 140))
@@ -839,6 +988,8 @@ class Jogo:
             self.tela.blit(img, img.get_rect(center=(LARGURA // 2, ALTURA // 2)))
         if self.teclado:
             self.teclado.desenhar(self.tela, self.fase["cor_hud"])
+        if self.estado == "autodestruicao":
+            desenhar_alarme_autodestruicao(self.tela, self.tempo_auto, self.fonte_grande, self.fonte)
 
     # ================================================================== telas de resultado
     def desenhar_menus(self):
@@ -852,6 +1003,8 @@ class Jogo:
                 self.desenhar_placar()
             elif self.modo == "missao_concluida":
                 self.desenhar_placar_final()
+            elif self.modo == "derrota" and self.motivo_derrota == "autodestruicao":
+                desenhar_faixa_autodestruicao(self.tela, self.tempo_menus, self.fonte_titulo_derrota, self.fonte_grande)
 
     def desenhar_placar(self):
         """Na fase concluída: as estrelas, os itens e os pontos da mansão."""
@@ -894,7 +1047,7 @@ class Jogo:
         img = (fonte or self.fonte_peq).render(msg, True, cor)
         self.tela.blit(img, (x, y))
 
-    def balao(self, texto, x, y):
+    def balao(self, texto, x, y, cor=(255, 255, 255), borda=(30, 30, 40)):
         palavras, linhas, atual = texto.split(), [], ""
         for p in palavras:
             teste = (atual + " " + p).strip()
@@ -908,8 +1061,12 @@ class Jogo:
         caixa = pygame.Rect(0, 0, max(i.get_width() for i in imgs) + 16, sum(i.get_height() for i in imgs) + 12)
         caixa.midbottom = (x, y)
         caixa.clamp_ip(pygame.Rect(0, 0, LARGURA, ALTURA))
-        pygame.draw.rect(self.tela, (255, 255, 255), caixa, border_radius=8)
-        pygame.draw.rect(self.tela, (30, 30, 40), caixa, 2, border_radius=8)
+        ponta = [(x - 7, caixa.bottom - 1), (x + 7, caixa.bottom - 1), (x, caixa.bottom + 9)]
+        if caixa.left + 10 < x < caixa.right - 10 and caixa.bottom + 9 <= ALTURA:
+            pygame.draw.polygon(self.tela, cor, ponta)
+            pygame.draw.lines(self.tela, borda, False, [ponta[0], ponta[2], ponta[1]], 2)
+        pygame.draw.rect(self.tela, cor, caixa, border_radius=8)
+        pygame.draw.rect(self.tela, borda, caixa, 2, border_radius=8)
         yy = caixa.y + 6
         for img in imgs:
             self.tela.blit(img, (caixa.x + 8, yy))
@@ -924,11 +1081,20 @@ class Jogo:
         for e in eventos:
             if e.type == pygame.QUIT:
                 self.rodando = False
+            elif self.modo == "selecao" and e.type in (pygame.KEYDOWN, pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
+                if e.type == pygame.KEYDOWN and e.key == pygame.K_F11:
+                    self.alternar_tela_cheia()
+                else:
+                    self.selecao.tratar_eventos([e])            # tela do Louro
             elif e.type == pygame.KEYDOWN:
                 if self.modo == "mansao" and self.teclado:     # digitando senha
                     self.tecla_no_teclado(e)
+                elif self.modo == "mansao" and (self.scanner or self.estado == "autodestruicao"):
+                    pass                                        # leitor facial / autodestruição: espera
                 else:
                     self.tecla(e.key)
+            elif e.type == pygame.MOUSEBUTTONDOWN and self.modo == "mansao" and self.teclado:
+                self.mouse_no_teclado(e)
             elif e.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN) and self.modo in MENUS:
                 self.acao_menu(self.telas[self.modo].mouse(e, self.tela))
 
@@ -952,7 +1118,10 @@ class Jogo:
             self.sons.tocar("atalho")
             return
         if self.modo == "rua":
-            if k == pygame.K_e:
+            if k == pygame.K_TAB:
+                self.abrir_selecao("Mansões da rua", "Escolha para onde ir (as trancadas abrem com estrelas)")
+                self.sons.tocar("clique")
+            elif k == pygame.K_e:
                 p = self.porta_perto()
                 if p and not self.liberada(p["id"]):
                     self.sons.tocar("vazio")
@@ -995,7 +1164,7 @@ class Jogo:
                 if self.na_saida() and not self.transicao.ativa:
                     self.sair_da_mansao()
                 elif p and not self.transicao.ativa:
-                    self.abrir_teclado(p["fechadura"], "Apenas um quadro comum...", "...com um teclado escondido atrás")
+                    self.usar_quadro(p)
                 else:
                     self.usar_elevador(+1)
             elif k == pygame.K_q and self.estado == "jogando":
@@ -1003,7 +1172,11 @@ class Jogo:
 
     # ================================================================== laço principal
     def atualizar(self, dt):
-        if self.modo in MENUS:
+        self.tempo_menus += dt
+        if self.modo == "selecao":
+            self.selecao.atualizar(dt)
+            self.sons.atualizar_trilha(dt, 0)
+        elif self.modo in MENUS:
             for t in self.telas.values():
                 if isinstance(t, TelaArte):
                     t.atualizar(dt)
@@ -1014,7 +1187,9 @@ class Jogo:
             self.atualizar_mansao(dt)
 
     def desenhar(self):
-        if self.modo in MENUS:
+        if self.modo == "selecao":
+            self.selecao.desenhar(self.tela)
+        elif self.modo in MENUS:
             self.desenhar_menus()
         elif self.modo in ("rua", "escolha"):
             self.desenhar_rua()
