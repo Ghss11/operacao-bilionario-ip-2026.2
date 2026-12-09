@@ -198,6 +198,14 @@ PISTAS = {
              "Escrito atrás de uma foto: 'quarto secreto: {senha}'. Muito discreto."],
 }
 
+# O que o dono da casa diz quando pega a jogadora (pela fase: "1", "2", "3A", "3B")
+FRASE_PEGA = {
+    "1": "Querida, por que minha carteira de cripto está na sua bolsa?",
+    "2": "Amor... você está levando o protótipo do Mita Glasses?",
+    "3A": "Quem é você?! E por que está com a GPU do meu marido?!",
+    "3B": "Amor, larga essa jaqueta. Eu posso explicar!",
+}
+
 # SALA SECRETA (suíte atrás do quadro da cozinha, 2º andar do Jesen):
 #   "facial": a personagem tem o rosto cadastrado e entra direto (a infiltrada, fase 3A)
 #   "senha":  a facial é negada e ela precisa digitar a senha; ERROU = AUTODESTRUIÇÃO = derrota

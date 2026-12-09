@@ -45,7 +45,7 @@ from personagens import FolhaSprites, Jogadora, Direcao
 from entidades import CameraSeguranca, GerenciadorDesconfianca, criar_npc
 from dados.dados_fases import (FASES, MANSOES, RUA, VAZIO, FALAS, CREDITOS, CREDITOS_EXTRAS,
                                ESTRELAS_PARA_LIBERAR, DESCONFIANCA_SENHA_ERRADA, ACESSO_SALA_SECRETA,
-                               FALA_FACIAL_OK, FALA_FACIAL_NEGADA, ITENS_SALA_SECRETA)
+                               FALA_FACIAL_OK, FALA_FACIAL_NEGADA, ITENS_SALA_SECRETA, FRASE_PEGA)
 from senhas import (Fechadura, TecladoSenha, ScannerFacial, desenhar_caderninho, desenhar_alarme_autodestruicao,
                     desenhar_faixa_autodestruicao, DURACAO_AUTODESTRUICAO)
 import recordes
@@ -366,7 +366,7 @@ class Jogo:
         self.selecao = TelaEscolhaFase(self, fase_concluida=concluida, estrelas=estrelas, sons=self.sons,
                                        ao_escolher=self.escolheu_mansao, ao_voltar=self.voltar_da_selecao,
                                        mostrar_todas=True, bloqueadas=bloqueadas, titulo=titulo, subtitulo=subtitulo,
-                                       fundo=lambda t: self.telas["titulo"].desenhar_fundo(t, escurecer=190),
+                                       fundo=lambda t: self.telas["titulo"].desenhar_fundo(t, escurecer=228),
                                        largura=LARGURA, altura=ALTURA)
         self.modo = "selecao"
 
@@ -430,8 +430,7 @@ class Jogo:
         self.hud.desenhar_rua(self.tela, "Rua dos Bilionários", total, maximo)
         if self.modo == "escolha":
             self.desenhar_escolha()
-        self.texto("WASD andar · E entrar · TAB mansões · F2 próxima mansão · M som · ESC pausa", 12, ALTURA - 24,
-                   (160, 165, 190))
+        self.faixa_de_ajuda("WASD andar · E entrar · TAB mansões · F2 próxima mansão · M som · ESC pausa")
 
     def desenhar_escolha(self):
         """Na porta do Jesen: com qual personagem jogar."""
@@ -464,7 +463,7 @@ class Jogo:
                 self.tela.blit(img, img.get_rect(midtop=(r.centerx, r.y + 156)))
             H.fileira_estrelas(self.tela, r.centerx, r.y + 196, self.melhores.get(indice, 0), r=9)
             self.tela.blit(self.fonte_peq.render(str(k + 1), True, (150, 156, 176)), (r.x + 10, r.y + 8))
-        dica = self.fonte_peq.render("← → ou 1/2 escolher · ENTER entrar · ESC voltar", True, (150, 156, 176))
+        dica = self.fonte_peq.render("A/D ou setas ou 1/2: escolher · ENTER entrar · ESC voltar", True, (150, 156, 176))
         self.tela.blit(dica, dica.get_rect(midbottom=(caixa.centerx, caixa.bottom - 14)))
 
     # ================================================================== MANSÃO
@@ -976,15 +975,15 @@ class Jogo:
         self.tela.set_clip(None)
         self.hud.desenhar(self.tela)
         desenhar_caderninho(self.tela, self.fechaduras(), self.fonte_peq, 12, ALTURA - 32, self.depurar)
-        self.texto("E na saída do térreo: sair · ESC pausa · I tarefas · M som · F1 depurar · F3 reiniciar",
-                   12, ALTURA - 24, (160, 165, 190))
+        self.faixa_de_ajuda("E na saída do térreo: sair · ESC pausa · I tarefas · M som · F1 depurar · F3 reiniciar")
         if self.imortal:
             self.texto("IMORTAL", LARGURA - 90, ALTURA - 24, (120, 255, 140))
         if self.estado == "perdeu":
             escuro = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
             escuro.fill((0, 0, 0, 150))
             self.tela.blit(escuro, (0, 0))
-            img = self.fonte_grande.render("Querida, por que você está com minha GPU na bolsa?", True, (255, 230, 150))
+            frase = FRASE_PEGA.get(str(self.fase["numero"]), "Ei! O que você está fazendo aqui?")
+            img = self.fonte_grande.render(frase, True, (255, 230, 150))
             self.tela.blit(img, img.get_rect(center=(LARGURA // 2, ALTURA // 2)))
         if self.teclado:
             self.teclado.desenhar(self.tela, self.fase["cor_hud"])
@@ -1043,6 +1042,14 @@ class Jogo:
         self.tela.blit(img, pos)
 
     # ================================================================== ajudantes de desenho
+    def faixa_de_ajuda(self, msg):
+        """Linha de ajuda no rodapé, com uma faixa escura atrás para dar para ler em cima do mapa."""
+        img = self.fonte_peq.render(msg, True, (190, 195, 215))
+        faixa = pygame.Surface((img.get_width() + 20, 22), pygame.SRCALPHA)
+        faixa.fill((0, 0, 0, 150))
+        self.tela.blit(faixa, (2, ALTURA - 27))
+        self.tela.blit(img, (12, ALTURA - 24))
+
     def texto(self, msg, x, y, cor=(255, 255, 255), fonte=None):
         img = (fonte or self.fonte_peq).render(msg, True, cor)
         self.tela.blit(img, (x, y))

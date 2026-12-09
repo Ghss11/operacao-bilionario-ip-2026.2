@@ -265,7 +265,7 @@ class ScannerFacial:
     def __init__(self, reconhece):
         self.reconhece = reconhece
         self.tempo = 0.0
-        self.fonte = pygame.font.Font(None, 26)
+        self.fonte = pygame.font.Font(None, 30)
 
     @property
     def lendo(self):
@@ -287,12 +287,12 @@ class ScannerFacial:
             cor = (90, 255, 140) if self.reconhece else (255, 70, 70)
             texto = "FACIAL RECONHECIDA" if self.reconhece else "FACIAL NEGADA"
         # moldura de mira nos cantos
-        r = alvo.inflate(24, 24)
-        t = max(10, r.w // 5)
+        r = alvo.inflate(36, 30)
+        t = max(12, r.w // 4)
         for (x, y, dx, dy) in ((r.left, r.top, 1, 1), (r.right, r.top, -1, 1),
                                (r.left, r.bottom, 1, -1), (r.right, r.bottom, -1, -1)):
-            pygame.draw.line(tela, cor, (x, y), (x + dx * t, y), 3)
-            pygame.draw.line(tela, cor, (x, y), (x, y + dy * t), 3)
+            pygame.draw.line(tela, cor, (x, y), (x + dx * t, y), 4)
+            pygame.draw.line(tela, cor, (x, y), (x, y + dy * t), 4)
         if self.lendo:                                    # o laser sobe e desce
             fracao = (math.sin(self.tempo * 7) + 1) / 2
             y = r.top + int(fracao * r.h)

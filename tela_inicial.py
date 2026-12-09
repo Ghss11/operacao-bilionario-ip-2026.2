@@ -182,7 +182,7 @@ class TelaArte:
         for i in range(len(self.botoes)):
             self.desenhar_botao(tela, i, i == self.escolhido)
         if dica:
-            img = self.fonte_peq.render("↑ ↓ escolher  ·  ENTER confirmar  ·  ou use o mouse", True, (215, 215, 225))
+            img = self.fonte_peq.render("W/S ou setas: escolher  ·  ENTER confirmar  ·  ou use o mouse", True, (215, 215, 225))
             pos = img.get_rect(midbottom=(tela.get_width() // 2, tela.get_height() - 10))
             fundo = pos.inflate(18, 8)
             veu = pygame.Surface(fundo.size, pygame.SRCALPHA)
