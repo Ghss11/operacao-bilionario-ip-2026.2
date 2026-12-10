@@ -17,12 +17,12 @@ VELOCIDADE_NPC = {
 }
 
 DESCONFIANCA = {
-    "camera": 18,
-    "seguranca": 26,
-    "marido": 28,
-    "esposa": 28,
-    "jesen": 30,
-    "robo": 16,
+    "camera": 22,
+    "seguranca": 32,
+    "marido": 35,
+    "esposa": 35,
+    "jesen": 38,
+    "robo": 20,
 }
 
 # Tempo em que a câmera fica desligada = 1.3x o tempo de vasculhar o esconderijo coberto por ela
@@ -30,7 +30,7 @@ FATOR_TEMPO_CAMERA_DESLIGADA = 1.3
 TEMPO_VASCULHAR_PADRAO = 1.5
 
 # Queda bem lenta da barra de desconfiança quando ninguém flagra a jogadora (pontos/seg)
-TAXA_DESCIDA_DESCONFIANCA = 1.5
+TAXA_DESCIDA_DESCONFIANCA = 0.8
 
 NPCS_FASE = {
     "fase1": {"marido": "braian"},
