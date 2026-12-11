@@ -24,16 +24,16 @@ python main.py
 - **Na mansão:**
   - **ESPAÇO (segurar)** perto de um móvel: revistar. O que você acha vai para a **BOLSA**.
   - **E / Q** no elevador ou na escada: subir / descer.
-  - **E** na porta de saída do térreo: sair para a rua levando a bolsa (de bolsa vazia,
-    o jogo pergunta antes). No Jesen a porta de saída fica na parede da sala "Saída",
-    longe da escada.
+  - **E** na porta de saída do térreo: sair para a rua levando a bolsa (a missão continua).
+    No Jesen a porta de saída fica na parede da sala "Saída", longe da escada.
   - **I** mostra/esconde as tarefas, **M** liga/desliga o som, **ESC/P** pausa.
 - **Na rua, depois de sair:** leve a bolsa até a **caixa de correio da frente da mansão**
-  (ela fica piscando) e aperte **F**. Isso entrega tudo e termina a mansão. Só o que foi
-  entregue conta (itens, pontos e estrelas). Antes de entregar, **E** na mesma porta volta
-  para dentro.
+  (ela fica piscando) e aperte **F**: tudo o que estava na bolsa passa a contar (itens,
+  pontos, estrelas e a lista do HUD) e **a missão continua**: **E** na mesma porta volta
+  para dentro. Para **encerrar a mansão**, aperte **F** no correio de bolsa vazia e
+  confirme com **F** de novo. Entregou todos os itens? A mansão termina sozinha.
 - **Estrelas:** entregar 1/3 dos itens = 1 estrela, 2/3 = 2, todos = 3.
-- **Tempo:** o relógio anda até a entrega no correio. Aos **6 min** perde 1 estrela,
+- **Tempo:** o relógio anda até você encerrar a mansão (na rua também). Aos **6 min** perde 1 estrela,
   aos **8 min** outra e aos **10 min** a última.
 - **Desconfiança:** só sobe quando alguém te FLAGRA VASCULHANDO. Seguranças e donos
   da casa veem num semicírculo de 180° para a frente; o robô aspirador vê 360°;

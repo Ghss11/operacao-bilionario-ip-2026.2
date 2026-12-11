@@ -19,7 +19,8 @@
 #
 # Tela inicial:  ↑ ↓ / mouse escolher · ENTER confirmar
 # Na rua:        WASD/setas andar · E entrar na mansão · TAB escolher mansão · ESC/P pausa
-#                F na caixa de correio da frente da mansão: entregar a bolsa (termina a mansão)
+#                no meio da missão: F na caixa de correio da frente da mansão entrega a bolsa e ela pode
+#                voltar pela porta (E); de bolsa vazia, F (duas vezes) encerra a mansão
 # Na mansão:     WASD/setas · ESPAÇO (segurar) revistar · E/Q elevador ou escada
 #                ESPAÇO no cofre: digitar a senha DAQUELE cofre · E no quadro da cozinha do Jesen: leitor facial
 #                E na porta de saída do térreo: sair para a rua · ESC/P pausa · I tarefas · M som
@@ -52,7 +53,7 @@ from dados.dados_fases import (FASES, MANSOES, RUA, VAZIO, FALAS, CREDITOS, CRED
                                FALA_FACIAL_OK, FALA_FACIAL_NEGADA, ITENS_SALA_SECRETA, FRASE_PEGA,
                                FASES_COM_FLAGRAS, FLAGRAS_MAXIMO, ESPERA_ENTRE_FLAGRAS, FALAS_FLAGRA, TECLA_ENTREGA,
                                COFRE_DO_RARO)
-from entregas import (Bolsa, Cronometro, destacar_caixa_rua, desenhar_porta_saida, painel_bolsa, painel_tempo, painel_flagras,
+from entregas import (Bolsa, Cronometro, destacar_caixa_rua, desenhar_porta_saida, painel_bolsa, painel_entregues, painel_tempo, painel_flagras,
                       formatar_tempo)
 from senhas import (Fechadura, TecladoSenha, ScannerFacial, desenhar_caderninho, desenhar_alarme_autodestruicao,
                     desenhar_faixa_autodestruicao, DURACAO_AUTODESTRUICAO)
@@ -227,8 +228,9 @@ class Jogo:
         self.opcoes = TelaOpcoes(self.telas["titulo"])
         self.creditos = TelaCreditos(self.telas["titulo"], CREDITOS, CREDITOS_EXTRAS)
         self.telas["opcoes"], self.telas["creditos"] = self.opcoes, self.creditos
-        self.entrega_pendente = False      # saiu da mansão com a bolsa e ainda não entregou no correio da rua
-        self.tempo_entregando = 0.0        # > 0: acabou de entregar (mostra a entrega e depois o placar)
+        self.entrega_pendente = False      # na rua NO MEIO da missão (saiu pela porta; pode entregar e voltar)
+        self.tempo_entregando = 0.0        # > 0: encerrou a mansão no correio (mostra e depois o placar)
+        self.confirmar_fim = 0.0           # F no correio de bolsa vazia: precisa apertar de novo para encerrar
         self.carregar_rua()
         self.ir_para_titulo()
 
@@ -341,17 +343,27 @@ class Jogo:
         return next((m for m, r in self.caixas_rua.items() if area.colliderect(r)), None)
 
     def sair_para_a_rua(self):
-        """E na porta do térreo com coisa na bolsa: vai para a rua, na frente da mansão, levando a bolsa.
-        A mansão continua do jeito que estava (dá para voltar pela mesma porta antes de entregar)."""
+        """E na porta do térreo: vai para a rua, na frente da mansão, levando a bolsa.
+        A missão NÃO acaba: a mansão continua do jeito que estava e dá para voltar pela mesma porta."""
         self.entrega_pendente = True
+        self.confirmar_fim = 0.0
         self.ir_para_rua(self.porta_atual)
         self.sons.tocar("elevador")
         titulo = MANSOES[self.porta_atual]["titulo"].replace("Mansão do ", "")
-        self.hud.avisar(f"Leve a bolsa até a caixa de correio do {titulo} e aperte {TECLA_ENTREGA}!", 4.0)
+        if len(self.bolsa):
+            self.hud.avisar(f"Leve a bolsa até a caixa de correio do {titulo} e aperte {TECLA_ENTREGA}!", 4.0)
+        else:
+            self.hud.avisar(f"Bolsa vazia. {TECLA_ENTREGA} na caixa de correio do {titulo} encerra a mansão; "
+                            "E na porta volta para dentro.", 4.0)
+
+    def estrelas_agora(self):
+        """Quantas estrelas ela leva se encerrar a mansão agora (itens entregues e relógio)."""
+        return self.cronometro.estrelas_finais(H.estrelas_por_itens(self.achados(), self.total_itens))
 
     def voltar_para_dentro(self):
-        """E na porta da mesma mansão, antes de entregar: volta para dentro, na porta de saída."""
+        """E na porta da mesma mansão: volta para dentro, na porta de saída, e continua a missão."""
         self.entrega_pendente = False
+        self.confirmar_fim = 0.0
         self.modo = "mansao"
         if self.nome_andar != self.fase["andar_inicial"]:
             self.trocar_andar(self.fase["andar_inicial"])
@@ -361,18 +373,39 @@ class Jogo:
         self.sons.tocar("elevador")
 
     def entregar_na_rua(self):
-        """F na caixa de correio certa: entrega tudo o que está na bolsa e termina a mansão."""
+        """F na caixa de correio certa.
+        Com itens na bolsa: entrega tudo (conta no HUD) e a missão CONTINUA: ela pode voltar para dentro.
+        De bolsa vazia: encerra a mansão (pede confirmação: F de novo). Entregou tudo: encerra sozinho."""
+        if not len(self.bolsa):
+            if self.confirmar_fim <= 0:
+                n = self.estrelas_agora()
+                self.hud.avisar(f"Encerrar a mansão agora com {n} {'estrela' if n == 1 else 'estrelas'}? "
+                                f"Aperte {TECLA_ENTREGA} de novo. (E na porta volta para dentro)", 4.0)
+                self.confirmar_fim = 4.0
+                self.sons.tocar("clique")
+                return
+            self.encerrar_mansao()
+            return
         caixa = self.caixas_rua[self.porta_atual]
         origem = self.camera_rua.aplicar(caixa).center
         entregues = self.bolsa.esvaziar()
         for item in entregues:
             self.coletados[item.nome] += 1
             self.hud.item_coletado(self.dados_itens[item.nome], origem=origem, silencioso=True)
-        n = len(entregues)
-        self.hud.avisar(f"Entregou {n} {'item' if n == 1 else 'itens'} no correio! Missão na "
-                        f"{MANSOES[self.porta_atual]['titulo']} concluída.", 3.0)
         self.sons.tocar("raro" if any(i.tipo == "raro" for i in entregues) else "coletar")
+        n = len(entregues)
+        if self.achados() >= self.total_itens:          # entregou tudo: missão cumprida
+            self.hud.avisar(f"Entregou {n} {'item' if n == 1 else 'itens'}: TODAS as provas entregues!", 3.0)
+            self.encerrar_mansao()
+            return
+        self.confirmar_fim = 0.0
+        self.hud.avisar(f"Entregou {n} {'item' if n == 1 else 'itens'}! ({self.achados()}/{self.total_itens}) "
+                        f"E na porta: voltar para a missão · {TECLA_ENTREGA} de novo: encerrar.", 4.0)
+
+    def encerrar_mansao(self):
+        """Termina a mansão no correio: mostra a caixa por um instante e depois o placar."""
         self.entrega_pendente = False
+        self.confirmar_fim = 0.0
         self.tempo_entregando = TEMPO_MOSTRANDO_ENTREGA
 
     def estrelas_da_mansao(self, porta_id):
@@ -474,8 +507,9 @@ class Jogo:
                 self.sair_da_mansao()
                 return
         elif self.modo == "rua" and self.entrega_pendente:
-            self.cronometro.atualizar(dt)               # o relógio continua até a entrega
+            self.cronometro.atualizar(dt)               # o relógio continua na rua (a missão não acabou)
             self.pisca_bolsa = max(0.0, self.pisca_bolsa - dt)
+            self.confirmar_fim = max(0.0, self.confirmar_fim - dt)
         if self.modo == "rua" and self.tempo_entregando <= 0:
             self.jogadora_rua.mover(dt, pygame.key.get_pressed(), self.rua.paredes)
             p = self.porta_perto()
@@ -483,13 +517,17 @@ class Jogo:
             minha = MANSOES[self.porta_atual]["titulo"].replace("Mansão do ", "")
             if self.entrega_pendente and caixa == self.porta_atual:
                 n = len(self.bolsa)
-                self.hud.dica(TECLA_ENTREGA, f"Entregar {n} {'item' if n == 1 else 'itens'} e terminar a mansão")
+                if n:
+                    self.hud.dica(TECLA_ENTREGA, f"Entregar {n} {'item' if n == 1 else 'itens'} (a missão continua)")
+                else:
+                    e = self.estrelas_agora()
+                    self.hud.dica(TECLA_ENTREGA, f"Encerrar a mansão com {e} {'estrela' if e == 1 else 'estrelas'}")
             elif self.entrega_pendente and caixa:
-                self.hud.dica(TECLA_ENTREGA, f"Essa caixa não é a sua: entregue na caixa do {minha}")
+                self.hud.dica(TECLA_ENTREGA, f"Essa caixa não é a sua: use a caixa do {minha}")
             elif self.entrega_pendente and p and p["id"] == self.porta_atual:
-                self.hud.dica("E", f"Voltar para dentro da {MANSOES[p['id']]['titulo']}")
+                self.hud.dica("E", f"Voltar para a missão na {MANSOES[p['id']]['titulo']}")
             elif self.entrega_pendente and p:
-                self.hud.dica("E", f"Primeiro entregue a bolsa na caixa de correio do {minha}")
+                self.hud.dica("E", f"Você está no meio da missão na {MANSOES[self.porta_atual]['titulo']}")
             elif p and not self.liberada(p["id"]):
                 self.hud.dica("E", self.aviso_trancada(p["id"]))
             elif p:
@@ -530,7 +568,12 @@ class Jogo:
         levando = self.entrega_pendente or self.tempo_entregando > 0
         if levando and self.porta_atual in self.caixas_rua:      # a caixa de correio certa, piscando
             r = cam.aplicar(self.caixas_rua[self.porta_atual])
-            texto = "ENTREGUE!" if self.tempo_entregando > 0 else f"{TECLA_ENTREGA}: ENTREGAR AQUI"
+            if self.tempo_entregando > 0:
+                texto = "ENTREGUE!"
+            elif len(self.bolsa):
+                texto = f"{TECLA_ENTREGA}: ENTREGAR AQUI"
+            else:
+                texto = f"{TECLA_ENTREGA}: ENCERRAR A MANSÃO"
             destacar_caixa_rua(self.tela, r, self.tempo_menus, self.fonte_peq_negrito, texto)
         total = sum(self.melhores.values())
         maximo = 3 * sum(len(m["fases"]) for m in MANSOES.values())
@@ -540,11 +583,13 @@ class Jogo:
                          self.tempo_menus)
             painel_bolsa(self.tela, self.fonte_peq_negrito, self.fonte_peq, len(self.bolsa), LARGURA - 10, 64,
                          self.pisca_bolsa)
+            painel_entregues(self.tela, self.fonte_peq_negrito, self.fonte_peq, self.achados(), self.total_itens,
+                             self.estrelas_agora(), LARGURA - 10, 118)
         if self.modo == "escolha":
             self.desenhar_escolha()
         if self.entrega_pendente:
-            self.faixa_de_ajuda(f"WASD andar · {TECLA_ENTREGA} na caixa de correio: entregar · "
-                                "E na porta: voltar para dentro · M som · ESC pausa")
+            self.faixa_de_ajuda(f"WASD andar · {TECLA_ENTREGA} na caixa de correio: entregar (de bolsa vazia: "
+                                "encerrar) · E na porta: voltar para a missão · ESC pausa")
         else:
             self.faixa_de_ajuda("WASD andar · E entrar · TAB mansões · F2 próxima mansão · M som · ESC pausa")
 
@@ -627,7 +672,8 @@ class Jogo:
         self.espera_flagra = {}           # quem já contou: id -> segundos até poder contar de novo
         self.pisca_flagra = 0.0
         self.pisca_bolsa = 0.0
-        self.confirmar_saida = 0.0        # E na saída com a bolsa vazia: precisa apertar de novo
+        self.confirmar_saida = 0.0        # (não usado mais: sair pela porta sempre leva para a rua)
+        self.confirmar_fim = 0.0
         self.entrega_pendente = False     # (na rua, levando a bolsa para o correio)
         self.tempo_entregando = 0.0
         self.pendente = None
@@ -888,17 +934,8 @@ class Jogo:
         return self.jogadora.rect.colliderect(self.andar.saida.inflate(8, 8))
 
     def tentar_sair(self):
-        """E na porta: com coisa na bolsa, sai para a rua para entregar no correio.
-        De bolsa vazia, avisa primeiro (apertar E de novo termina a mansão sem nada)."""
-        if len(self.bolsa):
-            self.sair_para_a_rua()
-            return
-        if self.confirmar_saida <= 0:
-            self.hud.avisar("A bolsa está vazia! Sair agora é desistir da mansão (E de novo para desistir).", 4.0)
-            self.confirmar_saida = 4.0
-            self.sons.tocar("vazio")
-            return
-        self.sair_da_mansao()
+        """E na porta: sai para a rua (a missão continua). Lá ela entrega no correio e/ou encerra a mansão."""
+        self.sair_para_a_rua()
 
     def posicionar(self, ponto):
         """Coloca a jogadora no ponto; se cair dentro de uma parede, procura o lugar livre mais perto."""
@@ -1068,7 +1105,7 @@ class Jogo:
                 if n:
                     self.hud.dica("E", f"Sair para a rua e entregar {n} {'item' if n == 1 else 'itens'} no correio")
                 else:
-                    self.hud.dica("E", "Desistir da mansão (a bolsa está vazia)")
+                    self.hud.dica("E", "Sair para a rua (lá: voltar ou encerrar no correio)")
             elif self.passagem_perto():
                 self.hud.dica("E", "Examinar o quadro... tem um leitor facial escondido!")
             elif self.cofre_trancado_perto() is not None:
@@ -1424,14 +1461,15 @@ class Jogo:
                     self.entregar_na_rua()
                 elif caixa:
                     self.sons.tocar("vazio")
-                    self.hud.avisar(f"Essa caixa não é a sua! Entregue na caixa de correio do {minha}.", 3.0)
+                    self.hud.avisar(f"Essa caixa não é a sua! Use a caixa de correio do {minha}.", 3.0)
                 else:
-                    self.hud.avisar(f"Chegue perto da caixa de correio do {minha} para entregar.", 2.5)
+                    self.hud.avisar(f"Chegue perto da caixa de correio do {minha}.", 2.5)
             elif k == pygame.K_e and p and p["id"] == self.porta_atual:
                 self.voltar_para_dentro()
             elif k in (pygame.K_e, pygame.K_TAB):
                 self.sons.tocar("vazio")
-                self.hud.avisar(f"Primeiro entregue a bolsa na caixa de correio do {minha} ({TECLA_ENTREGA}).", 3.0)
+                self.hud.avisar(f"Você está no meio da missão: volte pela porta (E) ou encerre no correio do "
+                                f"{minha} ({TECLA_ENTREGA}).", 3.0)
             return
         if self.modo == "rua":
             if k == pygame.K_TAB:

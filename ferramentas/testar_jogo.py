@@ -12,6 +12,7 @@
 #                    itens do chão, escada/elevador e porta de saída? a saída encosta na escada?
 #   3. REGRAS        em vários sorteios: todo item foi colocado? todo cofre tem um raro e a sua senha?
 #                    toda senha tem pista num lugar alcançável? o relógio tira as estrelas certas?
+#                    sair sem entregar nada dá derrota (e o correio pergunta antes de encerrar)?
 #   4. ROBÔS         joga cada fase de verdade, andando pelo mapa (com as mesmas teclas que você usa):
 #                      - robô ESPERTO: sabe onde estão os itens (o melhor tempo possível)
 #                      - robô CURIOSO: revista todos os móveis, como um jogador novo
@@ -362,10 +363,20 @@ def testar_regras(j, sorteios=25):
         quadros(j, 40)
         j.posicionar(j.andar.saida.center)
         quadros(j, 2)
-        j.tecla(pygame.K_e)
-        j.tecla(pygame.K_e)
-        if j.modo != "derrota":
-            erros.add(f"sair sem entregar nada deu '{j.modo}' (deveria ser derrota)")
+        j.tecla(pygame.K_e)                                     # sai para a rua de bolsa vazia
+        if j.modo != "rua":
+            erros.add(f"a porta de saída não levou para a rua (modo '{j.modo}')")
+        else:
+            caixa = j.caixas_rua[j.porta_atual]
+            j.jogadora_rua.rect.midtop = (caixa.centerx, caixa.bottom + 2)
+            quadros(j, 2)
+            j.tecla(pygame.K_f)
+            if j.modo != "rua" or j.tempo_entregando > 0:
+                erros.add("F no correio de bolsa vazia encerrou sem perguntar antes")
+            j.tecla(pygame.K_f)                                 # confirma: encerra sem nada
+            quadros(j, int(2 / DT))
+            if j.modo != "derrota":
+                erros.add(f"encerrar sem entregar nada deu '{j.modo}' (deveria ser derrota)")
         raros = sum(d["quantidade"] for d in fase["itens"] if d["tipo"] == "raro")
         for e in sorted(erros):
             R.bug(f"Fase {fase['numero']}", e)
@@ -569,9 +580,7 @@ class Robo:
             self.desistiu.append("não chegou na porta de saída")
             return
         self.passo(2)
-        j.tecla(pygame.K_e)
-        if j.modo == "mansao" and j.confirmar_saida > 0:
-            j.tecla(pygame.K_e)                                 # bolsa vazia: confirma
+        j.tecla(pygame.K_e)                                     # sai para a rua (a missão continua)
         if j.modo != "rua":
             return
         caixa = j.caixas_rua[j.porta_atual]
@@ -579,7 +588,10 @@ class Robo:
         if not self.ir(lambda r: r.inflate(60, 50).colliderect(caixa), caixa.inflate(160, 160), "caixa de correio"):
             self.desistiu.append("não chegou na caixa de correio da rua")
             return
-        j.tecla(pygame.K_f)
+        j.tecla(pygame.K_f)                                     # entrega a bolsa
+        if j.modo == "rua" and j.tempo_entregando <= 0:        # não entregou tudo: encerra (F duas vezes)
+            j.tecla(pygame.K_f)
+            j.tecla(pygame.K_f)
         for _ in range(240):
             if j.modo not in ("rua",):
                 break
