@@ -85,5 +85,5 @@ F3 reinicia a mansão · F4 imortal · F11 tela cheia.
 | Miguel | Mapas e personagens | `personagens.py`, `sprites/`, mapas da Mita |
 | Madi | Mapas, câmera das salas, transições, passagens | `mapa.py`, `camera.py`, `transiçao.py`, `depuraçao.py`, mapas |
 | Tiago | Armadilhas, NPCs e desconfiança | `entidades/` |
-| Gabriel | Estrutura, coleta, senhas, caixa de correio, tempo e flagras | `senhas.py`, `entregas.py`, integração em `teste.py` |
+| Gabriel | Coletáveis (herança), estrutura, senhas, caixa de correio, tempo e flagras | `coletaveis.py`, `senhas.py`, `entregas.py`, integração em `teste.py` |
 | Felipe | Escolha de fase, recordes, estrelas e telas | `cenas/tela_escolha_fase.py`, `recordes.py` |

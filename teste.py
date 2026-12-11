@@ -8,7 +8,8 @@
 #               e o gerenciador da desconfiança: a barra só sobe se ela for flagrada vasculhando).
 #   Do Josiel:  hud.py, sons.py, tela_inicial.py (menus com a arte do grupo), dados/dados_fases.py,
 #               a Rua dos Bilionários, as estrelas e as mansões trancadas.
-#   Do Gabriel: a coleta (itens sorteados nos esconderijos e no chão), senhas.py (cofres com
+#   Do Gabriel: coletaveis.py (Coletavel -> Documento, ItemExclusivo, ItemRaro) e a coleta (itens
+#               sorteados nos esconderijos e no chão), senhas.py (cofres com
 #               senha, leitor facial da sala secreta, autodestruição e pistas) e entregas.py
 #               (bolsa + caixa de correio, relógio que tira estrelas e os flagras da fase 3B).
 #   Do Felipe:  cenas/tela_escolha_fase.py (escolha de mansão com estrelas) e recordes.py
@@ -56,6 +57,7 @@ from entregas import (Bolsa, Cronometro, destacar_caixa_rua, desenhar_porta_said
 from senhas import (Fechadura, TecladoSenha, ScannerFacial, desenhar_caderninho, desenhar_alarme_autodestruicao,
                     desenhar_faixa_autodestruicao, DURACAO_AUTODESTRUICAO)
 import recordes
+from coletaveis import criar_coletavel
 from cenas.tela_escolha_fase import TelaEscolhaFase
 import hud as H
 from hud import HUD
@@ -143,16 +145,6 @@ class CameraRua:
 
 
 # ============================================================================ itens
-class Item:
-    def __init__(self, dados):
-        self.dados = dados
-        self.nome = dados["nome"]
-        self.tipo = dados["tipo"]
-        self.pontos = dados["pontos"]
-        self.cor = dados["cor"]
-        self.mensagem = random.choice(dados["mensagens"])
-
-
 _cache_chao = {}
 
 
@@ -701,7 +693,7 @@ class Jogo:
         for nome, andar in self.andares.items():
             vagas += [("esconderijo", nome, i) for i in range(len(andar.esconderijos))]
             vagas += [("chao", nome, rect) for rect in andar.itens_livres]
-        itens = [Item(d) for d in self.fase["itens"] for _ in range(d["quantidade"])]
+        itens = [criar_coletavel(d) for d in self.fase["itens"] for _ in range(d["quantidade"])]
         random.shuffle(vagas)
         self.conteudo, self.no_chao, self.revistados = {}, [], set()
         # O que o dono esconde na SALA SECRETA vai para os móveis de lá
@@ -983,13 +975,10 @@ class Jogo:
         """Achou um item: vai para a BOLSA. Só conta depois de entregar na caixa de correio."""
         self.bolsa.guardar(item)
         self.pisca_bolsa = 0.6
-        if item.tipo == "raro" and not self.imortal and not self.modo_flagras:
-            self.desconfianca += 15
-            self.sons.tocar("flagrado")
         dados = self.dados_itens[item.nome]
         self.hud.mostrar_mensagem(item.nome, item.mensagem, cor=item.cor, icone=dados.get("icone"),
                                   rotulo=f"NA BOLSA ({len(self.bolsa)}) · ENTREGUE NO CORREIO DA RUA")
-        self.sons.tocar("raro" if item.tipo == "raro" else "coletar")
+        item.ao_coletar(self)                           # polimorfismo: o ItemRaro faz a desconfiança subir
         if len(self.bolsa) + self.achados() >= self.total_itens:
             self.hud.avisar("Pegou tudo! Saia pela porta do térreo (E) e entregue no correio da rua.", 4.5)
 

@@ -201,6 +201,7 @@ COFRE_DO_RARO = {
 }
 DIGITOS_SENHA = 4
 DESCONFIANCA_SENHA_ERRADA = 8          # errar a senha faz barulho: a barra sobe isso
+DESCONFIANCA_ITEM_RARO = 15            # pegar o item raro chama atenção (coletaveis.py, ItemRaro)
 PISTAS = {
     "cofre": ["Post-it colado embaixo da gaveta: '{cofre} = {senha}'. Segurança de bilionário.",
               "Anotado na mão, num guardanapo: '{senha}' (não é o telefone, é o {cofre}).",
