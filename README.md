@@ -14,19 +14,27 @@ python main.py
 
 ## Como jogar
 
-- **Tela inicial:** ↑ ↓ ou mouse para escolher, ENTER para confirmar.
-- **Rua dos Bilionários:** WASD/setas andam, **E** na porta entra na mansão.
-  A Mansão do Marcos abre com 2 estrelas no Braian, e a do Jesen com 2 no Marcos.
-  Na porta do Jesen você escolhe com quem jogar (a infiltrada ou a esposa).
+- **Tela inicial:** W/S, setas ou mouse para escolher, ENTER para confirmar.
+- **Jogar** abre a **escolha de mansão** (tela do Louro). Ela também aparece depois de
+  cada mansão concluída. A Mansão do Marcos abre com 2 estrelas no Braian, e a do Jesen
+  com 2 no Marcos. **R** vai para a Rua dos Bilionários (lá, **E** na porta entra e
+  **TAB** volta para a escolha). No Jesen você escolhe com quem jogar (infiltrada ou esposa).
 - **Na mansão:**
-  - **ESPAÇO (segurar)** perto de um móvel: revistar.
+  - **ESPAÇO (segurar)** perto de um móvel: revistar. O que você acha vai para a **BOLSA**.
+  - **F** na **caixa de correio** do térreo: entregar o que está na bolsa. Só o que foi
+    entregue conta (itens, pontos e estrelas).
   - **E / Q** no elevador ou na escada: subir / descer.
-  - **E** na caixa de correio ou na porta de saída: sair da mansão.
+  - **E** na porta de saída do térreo: sair da mansão (com coisa na bolsa, o jogo avisa antes).
   - **I** mostra/esconde as tarefas, **M** liga/desliga o som, **ESC/P** pausa.
-- **Estrelas:** achar 1/3 dos itens = 1 estrela, 2/3 = 2, todos = 3 (saindo da mansão).
+- **Estrelas:** entregar 1/3 dos itens = 1 estrela, 2/3 = 2, todos = 3.
+- **Tempo:** cada mansão tem um tempo bom (Braian e Marcos: 4 min; Jesen: 6 min). Passou
+  dele, perde 1 estrela; passou do tempo máximo (6 min / 9 min), perde 2.
 - **Desconfiança:** só sobe quando alguém te FLAGRA VASCULHANDO. Seguranças e donos
   da casa veem num semicírculo de 180° para a frente; o robô aspirador vê 360°;
   as câmeras ligam e desligam. Se a barra chegar a 100%, você é pega.
+- **Fase 3B (a esposa):** não tem barra. Cada vez que um segurança (ou o Jesen, o robô ou
+  uma câmera) te vê vasculhando é um **flagra**, e ele ameaça contar para o marido.
+  No 5º flagra contam tudo: derrota.
 
 ### Senhas
 
@@ -52,5 +60,5 @@ F3 reinicia a mansão · F4 imortal · F11 tela cheia.
 | Miguel | Mapas e personagens | `personagens.py`, `sprites/`, mapas da Mita |
 | Madi | Mapas, câmera das salas, transições, passagens | `mapa.py`, `camera.py`, `transiçao.py`, `depuraçao.py`, mapas |
 | Tiago | Armadilhas, NPCs e desconfiança | `entidades/` |
-| Gabriel | Estrutura, coleta e senhas | `senhas.py`, coleta e integração em `teste.py` |
-| Louro | (preencher) | |
+| Gabriel | Estrutura, coleta, senhas, caixa de correio, tempo e flagras | `senhas.py`, `entregas.py`, integração em `teste.py` |
+| Louro | Escolha de fase e recordes | `cenas/tela_escolha_fase.py`, `recordes.py` |

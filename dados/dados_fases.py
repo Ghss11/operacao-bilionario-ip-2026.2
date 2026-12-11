@@ -252,7 +252,7 @@ CREDITOS = [
     ("Miguel", "Mapas e personagens"),
     ("Madi", "Mapas, câmera das salas e transições"),
     ("Tiago", "Armadilhas, NPCs e desconfiança"),
-    ("Gabriel", "Estrutura, coleta e senhas (cofre e sala secreta)"),
+    ("Gabriel", "Estrutura, coleta, senhas, caixa de correio e tempo"),
     ("Louro", "Escolha de fase e recordes"),
 ]
 CREDITOS_EXTRAS = [
