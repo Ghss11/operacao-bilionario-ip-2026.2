@@ -897,7 +897,7 @@ class Jogo:
             self.sair_para_a_rua()
             return
         if self.confirmar_saida <= 0:
-            self.hud.avisar("A bolsa está vazia! Aperte E de novo para ir embora sem nada.", 4.0)
+            self.hud.avisar("A bolsa está vazia! Sair agora é desistir da mansão (E de novo para desistir).", 4.0)
             self.confirmar_saida = 4.0
             self.sons.tocar("vazio")
             return
@@ -989,9 +989,17 @@ class Jogo:
             self.hud.avisar("Pegou tudo! Saia pela porta do térreo (E) e entregue no correio da rua.", 4.5)
 
     def sair_da_mansao(self, pega=False, motivo="pega"):
-        self.motivo_derrota = motivo
         estrelas_itens = H.estrelas_por_itens(self.achados(), self.total_itens)
         estrelas = 0 if pega else self.cronometro.estrelas_finais(estrelas_itens)
+        if not pega and estrelas == 0:                  # terminou sem nenhuma estrela: NÃO é vitória
+            pega = True
+            if self.achados() == 0:
+                motivo = "sem_provas"                   # saiu sem entregar nada
+            elif estrelas_itens == 0:
+                motivo = "poucas_provas"                # entregou menos de 1/3 dos itens
+            else:
+                motivo = "tempo"                        # o relógio tirou todas as estrelas
+        self.motivo_derrota = motivo
         recorde = self.melhores.get(self.indice_fase, 0)
         proxima = self.proxima_porta(self.porta_atual)
         tinha_proxima = self.liberada(proxima)
@@ -1066,7 +1074,7 @@ class Jogo:
                 if n:
                     self.hud.dica("E", f"Sair para a rua e entregar {n} {'item' if n == 1 else 'itens'} no correio")
                 else:
-                    self.hud.dica("E", "Sair da mansão (a bolsa está vazia)")
+                    self.hud.dica("E", "Desistir da mansão (a bolsa está vazia)")
             elif self.passagem_perto():
                 self.hud.dica("E", "Examinar o quadro... tem um leitor facial escondido!")
             elif self.cofre_trancado_perto() is not None:
@@ -1262,6 +1270,19 @@ class Jogo:
                 desenhar_faixa_autodestruicao(self.tela, self.tempo_menus, self.fonte_titulo_derrota, self.fonte_grande,
                                               titulo="DEDURADA!",
                                               subtitulo=f"{FLAGRAS_MAXIMO} seguranças contaram tudo pro Jesen.")
+            elif self.modo == "derrota" and self.motivo_derrota in ("sem_provas", "poucas_provas", "tempo"):
+                desenhar_faixa_autodestruicao(self.tela, self.tempo_menus, self.fonte_titulo_derrota, self.fonte_grande,
+                                              titulo="MISSÃO FRACASSADA", subtitulo=self.frase_fracasso())
+
+    def frase_fracasso(self):
+        """Por que a mansão terminou sem estrela nenhuma (aparece na faixa da derrota)."""
+        r = self.resultado
+        if self.motivo_derrota == "sem_provas":
+            return "Você saiu sem entregar nenhuma prova."
+        if self.motivo_derrota == "poucas_provas":
+            falta = H.itens_para_estrela(1, r["total"])
+            return f"Só {r['achados']} de {r['total']} itens: precisa de {falta} para ganhar 1 estrela."
+        return f"Demorou demais ({formatar_tempo(r['tempo'])}): o relógio tirou todas as estrelas."
 
     def desenhar_placar(self, caixa=None, borda=(214, 26, 34, 255)):
         """Na fase concluída: as estrelas, os itens e os pontos da mansão."""

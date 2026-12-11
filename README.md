@@ -53,6 +53,25 @@ python main.py
   acha uma, ela vai para o **caderninho de senhas** (canto de baixo, à esquerda).
 - Errar a senha faz barulho: a desconfiança sobe.
 
+- **Fim da mansão:** terminar com **0 estrelas** (sair sem entregar nada, entregar menos de 1/3
+  dos itens ou o relógio tirar todas) é **MISSÃO FRACASSADA**, não vitória.
+
+### Robô testador
+
+Testa o jogo sozinho, sem ninguém precisar jogar fase por fase:
+
+```bash
+python ferramentas/testar_jogo.py            # completo (uns 2 a 4 minutos)
+python ferramentas/testar_jogo.py --rapido   # só carregamento, mapas e regras (uns 30 s)
+python ferramentas/testar_jogo.py --sorteios 3   # cada robô joga 3 partidas por fase
+```
+
+Ele confere se todas as fases e telas abrem, se dá para chegar em todos os móveis, itens, escadas,
+portas e caixas de correio, se as regras estão certas (itens, cofres, senhas, pistas, relógio, sair sem
+nada = derrota) e põe três robôs para jogar cada fase (o que vai direto nos itens, o que revista tudo e
+o que não se esconde dos seguranças). No fim mostra os bugs, a dificuldade de cada fase e sugestões, e
+salva tudo em `ferramentas/relatorio_testes.md`.
+
 ### Atalhos da apresentação
 
 F1 depuração (paredes, visão dos NPCs e todas as senhas) · F2 próxima mansão ·
