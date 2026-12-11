@@ -1367,17 +1367,6 @@
      "height": 320,
      "rotation": 0,
      "visible": true
-    },
-    {
-     "id": 85,
-     "name": "Caixa de correio",
-     "type": "entrega",
-     "x": 697,
-     "y": 850,
-     "width": 40,
-     "height": 40,
-     "rotation": 0,
-     "visible": true
     }
    ]
   }

@@ -2158,25 +2158,21 @@
     },
     {
      "id": 159,
-     "name": "porta",
+     "name": "Porta de saída",
      "type": "saida",
-     "x": 744,
-     "y": 980,
-     "width": 112,
-     "height": 50,
+     "x": 690,
+     "y": 880,
+     "width": 24,
+     "height": 84,
      "rotation": 0,
-     "visible": true
-    },
-    {
-     "id": 160,
-     "name": "Caixa de correio",
-     "type": "entrega",
-     "x": 712,
-     "y": 922,
-     "width": 36,
-     "height": 40,
-     "rotation": 0,
-     "visible": true
+     "visible": true,
+     "properties": [
+      {
+       "name": "visual",
+       "type": "string",
+       "value": "porta_lateral"
+      }
+     ]
     }
    ]
   }

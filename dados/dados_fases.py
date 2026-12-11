@@ -129,6 +129,8 @@ FASES = [
              "mensagens": ["Duas sobremesas. Ele diz que comeu as duas."]},
             {"nome": "Jaqueta de couro tamanho P", "icone": "jaqueta_p.png", "tipo": "exclusivo", "pontos": 3, "quantidade": 3, "cor": (30, 30, 30),
              "mensagens": ["Ele usa G. Interessante..."]},
+            {"nome": "Foto do Jesen com a outra", "icone": "foto_secreta.png", "tipo": "raro", "pontos": 10, "quantidade": 1, "cor": (240, 70, 110),
+             "mensagens": ["Ele de jaqueta. Ela de jaqueta tamanho P. Tudo explicado."]},
         ],
     },
 ]
@@ -143,7 +145,7 @@ MANSOES = {
 }
 # As mansões ficam trancadas e abrem em ordem (Braian -> Marcos -> Jesen):
 # a próxima só abre quando a jogadora faz pelo menos estas estrelas na anterior.
-ESTRELAS_PARA_LIBERAR = 2
+ESTRELAS_PARA_LIBERAR = 1
 
 # Quando a gaveta está vazia
 VAZIO = ["Só tinha meias.", "Um carregador de celular de 2009.", "47 manuais de 'como ser bilionário'.",
@@ -185,15 +187,24 @@ FATOR_TEMPO_CAMERA_DESLIGADA = 1.3     # câmera desligada = 1.3x o tempo de vas
 TEMPO_VASCULHAR_PADRAO = 1.5
 TAXA_DESCIDA_DESCONFIANCA = 0.8        # a barra desce bem devagar quando ninguém flagra (pontos/seg)
 
-# SENHAS (cofres e sala secreta): cada mansão sorteia uma senha de 4 dígitos para os cofres.
-# A sala secreta (a "passagem" do mapa, atrás do quadro da cozinha do Jesen) tem outra senha.
-# As senhas ficam escritas em papéis escondidos em gavetas/armários da própria mansão.
+# SENHAS (cofres e sala secreta): CADA COFRE tem a sua própria senha de 4 dígitos (sorteada em cada partida),
+# e a pista diz de qual cofre ela é. A sala secreta (a "passagem" do mapa, atrás do quadro da cozinha do
+# Jesen) tem outra senha. As pistas ficam escritas em papéis escondidos em gavetas/armários da mansão.
+#
+# COFRE DO ITEM RARO: todo cofre guarda um item RARO. Cada mansão tem um cofre escolhido para isso
+# (o nome do esconderijo no mapa); os outros "cofres" do mapa viram móveis comuns, sem senha.
+# Sem nome aqui (ou se o mapa não tiver esse cofre), o raro vai para o primeiro cofre que achar.
+COFRE_DO_RARO = {
+    "1": "Cofre de parede",                   # Braian: 1º andar
+    "3A": "Cofre do quadro da caveira",       # Jesen: 2º andar, o quadro da caveira em chamas
+    "3B": "Cofre do quadro da caveira",
+}
 DIGITOS_SENHA = 4
 DESCONFIANCA_SENHA_ERRADA = 8          # errar a senha faz barulho: a barra sobe isso
 PISTAS = {
-    "cofre": ["Post-it colado embaixo da gaveta: 'cofre = {senha}'. Segurança de bilionário.",
-              "Anotado na mão, num guardanapo: '{senha}' (não é o telefone, é o cofre).",
-              "Um papel escrito 'SENHA DO COFRE: {senha}. NÃO ESQUECER DE ESCONDER'."],
+    "cofre": ["Post-it colado embaixo da gaveta: '{cofre} = {senha}'. Segurança de bilionário.",
+              "Anotado na mão, num guardanapo: '{senha}' (não é o telefone, é o {cofre}).",
+              "Um papel escrito '{cofre}: {senha}. NÃO ESQUECER DE ESCONDER'."],
     "sala": ["Bilhete dobrado: 'o quadro da cozinha abre com {senha}'.",
              "Escrito atrás de uma foto: 'quarto secreto: {senha}'. Muito discreto."],
 }
@@ -207,19 +218,15 @@ FRASE_PEGA = {
 }
 
 # CAIXA DE CORREIO (parte do Gabriel: entregas.py)
-# O que ela pega vai para a BOLSA. Só conta (itens, pontos e estrelas) depois de ENTREGAR na caixa de
-# correio do térreo, apertando a tecla F perto dela. Sair da mansão com coisa na bolsa = perder o que
-# está na bolsa (o jogo avisa antes).
+# O que ela pega vai para a BOLSA. Para terminar a mansão: sair pela porta do térreo (E) e, na RUA,
+# entregar a bolsa na caixa de correio da frente daquela mansão (tecla F). Só o que foi entregue conta
+# (itens, pontos e estrelas). Antes de entregar, dá para voltar para dentro pela mesma porta (E).
 TECLA_ENTREGA = "F"
 
-# TEMPO: cada mansão tem um tempo bom. Passou dele, perde 1 estrela; passou do tempo máximo, perde 2.
-# (segundos; o relógio só anda enquanto ela está jogando — pausa e telas não contam)
-TEMPO_ESTRELAS = {
-    "1": {"bom": 4 * 60, "maximo": 6 * 60},       # Braian: 3 andares
-    "2": {"bom": 4 * 60, "maximo": 6 * 60},       # Marcos: 3 andares
-    "3A": {"bom": 6 * 60, "maximo": 9 * 60},      # Jesen: 5 andares
-    "3B": {"bom": 6 * 60, "maximo": 9 * 60},
-}
+# TEMPO: a cada limite que ela passa, perde 1 estrela (6 min = -1, 8 min = -2, 10 min = -3).
+# (segundos; o relógio anda dentro da mansão e na rua até a entrega — pausa e telas não contam)
+LIMITES_TEMPO = [6 * 60, 8 * 60, 10 * 60]
+TEMPO_ESTRELAS = {"1": LIMITES_TEMPO, "2": LIMITES_TEMPO, "3A": LIMITES_TEMPO, "3B": LIMITES_TEMPO}
 
 # FASE 3B (a esposa): em vez da barra de desconfiança, os FLAGRAS. Cada vez que um segurança
 # (ou o Jesen, o robô ou uma câmera) vê ela VASCULHANDO, ele ameaça contar para o marido.
@@ -248,12 +255,12 @@ ITENS_SALA_SECRETA = {"3a": "GPU", "3b": "Jaqueta de couro tamanho P"}
 
 # Créditos da tela inicial: (nome, o que fez). Troquem/completem com os nomes da equipe.
 CREDITOS = [
-    ("Josiel", "HUD, fases, sons, rua, estrelas e telas"),
+    ("Josiel", "HUD, fases, sons e rua"),
     ("Miguel", "Mapas e personagens"),
     ("Madi", "Mapas, câmera das salas e transições"),
     ("Tiago", "Armadilhas, NPCs e desconfiança"),
     ("Gabriel", "Estrutura, coleta, senhas, caixa de correio e tempo"),
-    ("Louro", "Escolha de fase e recordes"),
+    ("Felipe", "Escolha de fase, recordes, estrelas e telas"),
 ]
 CREDITOS_EXTRAS = [
     "Sprites e peças de cenário: Liberated Pixel Cup (LPC), CC-BY-SA - ver CREDITOS_LPC.txt",

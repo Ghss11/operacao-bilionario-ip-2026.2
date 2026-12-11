@@ -1,7 +1,7 @@
 # senhas.py
 # Sistema de SENHAS da Operação Bilionário (parte do Gabriel):
-#   - os COFRES (esconderijos do tipo "cofre" no mapa) só abrem com a senha da mansão;
-#     errar faz barulho (a desconfiança sobe)
+#   - os COFRES (esconderijos do tipo "cofre" no mapa) só abrem com a senha DELES: cada cofre tem a sua,
+#     e a pista diz de qual cofre ela é; errar faz barulho (a desconfiança sobe)
 #   - a SALA SECRETA (objeto "passagem" do mapa: o quadro da cozinha do Jesen) tem um leitor facial:
 #       infiltrada (3A): a facial dela está cadastrada, então a passagem abre direto
 #       esposa (3B):     "FACIAL NEGADA. DIGITE A SENHA." Se errar, AUTODESTRUIÇÃO: as provas
@@ -38,7 +38,7 @@ def gerar_senha(digitos=DIGITOS_SENHA):
 
 
 class Fechadura:
-    """Uma coisa trancada por senha: os cofres de uma mansão ou a porta da sala secreta."""
+    """Uma coisa trancada por senha: um cofre ou a porta da sala secreta."""
 
     def __init__(self, tipo, nome, senha=None, precisa_senha=True):
         self.tipo = tipo                  # "cofre" ou "sala"
@@ -47,7 +47,9 @@ class Fechadura:
         self.precisa_senha = precisa_senha  # False: abre pela facial (não tem pista nem caderninho)
         self.descoberta = False           # a jogadora já achou a pista com a senha?
         self.aberta = False
-        self.texto_pista = random.choice(PISTAS[tipo]).replace("{senha}", self.formatada())
+        nome_na_frase = nome[:1].lower() + nome[1:]          # "Cofre de parede" -> "cofre de parede"
+        self.texto_pista = random.choice(PISTAS[tipo]).replace("{senha}", self.formatada()) \
+            .replace("{cofre}", nome_na_frase)
 
     def formatada(self):
         """ "0471" -> "0 4 7 1" (mais fácil de ler na tela)."""
@@ -329,13 +331,13 @@ def desenhar_caderninho(tela, fechaduras, fonte, x, y_baixo, mostrar_todas=False
     if not linhas:
         return
     altura_linha = 24
-    largura = 230
+    largura = max([230] + [fonte.size(nome + ":")[0] + fonte.size(valor)[0] + 60 for nome, valor, _ in linhas])
     caixa = pygame.Rect(x, y_baixo - (34 + altura_linha * len(linhas) + 8), largura, 34 + altura_linha * len(linhas) + 8)
     pygame.draw.rect(tela, (0, 0, 0), caixa.move(3, 4), border_radius=6)
     pygame.draw.rect(tela, (250, 242, 205), caixa, border_radius=6)
     pygame.draw.rect(tela, (196, 60, 60), (caixa.x, caixa.y, caixa.w, 8), border_top_left_radius=6,
                      border_top_right_radius=6)
-    for k in range(6):                                    # espiral do bloquinho
+    for k in range((largura - 8) // 37):                  # espiral do bloquinho
         pygame.draw.circle(tela, (90, 90, 100), (caixa.x + 22 + k * 37, caixa.y + 4), 4, 2)
     pygame.draw.line(tela, (230, 140, 140), (caixa.x + 26, caixa.y + 10), (caixa.x + 26, caixa.bottom - 4), 1)
     titulo = fonte.render("CADERNINHO DE SENHAS", True, (120, 40, 40))

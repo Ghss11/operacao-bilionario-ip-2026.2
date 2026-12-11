@@ -32,6 +32,17 @@ TEXTOS = {"jogar": "Jogar", "opcoes": "Opções", "creditos": "Créditos", "sair
           "tentar": "Tentar Novamente", "jogar_novamente": "Jogar Novamente"}
 SAIR_DO_JOGO = {"inicial": "Sair"}           # nas outras telas o botão "sair" é "Sair do Jogo"
 
+# Cores dos botões. "vermelho" = todas as telas do grupo; "verde" = vitória da esposa do Jesen (fase 3B).
+TEMAS = {
+    "vermelho": {"ativo": VERMELHO, "ativo_escuro": VERMELHO_ESCURO, "ativo_claro": VERMELHO_CLARO,
+                 "cantos_ativo": (255, 150, 150), "fundo": FUNDO_BOTAO, "borda": VERMELHO, "sombra_letra": (90, 0, 0),
+                 "manter_arte": False},
+    # na vitória os botões da arte já são bonitos: só o escolhido é redesenhado (verde aceso, moldura dourada)
+    "verde": {"ativo": (34, 150, 74), "ativo_escuro": (196, 150, 52), "ativo_claro": (255, 226, 130),
+              "cantos_ativo": (255, 232, 150), "fundo": (16, 74, 44), "borda": (214, 170, 66), "sombra_letra": (6, 50, 22),
+              "manter_arte": True},
+}
+
 
 def _carregar(nome):
     caminho = os.path.join(PASTA, nome)
@@ -78,8 +89,9 @@ class TelaArte:
     (o escolhido acende em vermelho, com as setinhas balançando).
     Os botões e as posições vêm de assets/imagens/telas/telas.json (ferramentas/preparar_telas.py)."""
 
-    def __init__(self, nome, esc=None):
+    def __init__(self, nome, esc=None, tema="vermelho"):
         self.nome = nome
+        self.tema = TEMAS[tema]
         self.esc = esc                                       # o que o ESC faz nesta tela
         self.fundo = _carregar(f"{nome}.png")
         self.botoes = [(bid, tuple(r)) for bid, r in POSICOES.get(nome, {}).items()]
@@ -150,26 +162,29 @@ class TelaArte:
     def desenhar_botao(self, tela, i, ativo):
         bid = self.botoes[i][0]
         r = self.retangulo(tela, i)
+        t = self.tema
+        if not ativo and t["manter_arte"]:                                           # o botão da própria arte
+            return
         if ativo:
             pulso = 0.5 + 0.5 * math.sin(self.tempo * 4)
-            cor = tuple(min(255, int(c + 25 * pulso + 60 * self.brilho)) for c in VERMELHO)
+            cor = tuple(min(255, int(c + 25 * pulso + 60 * self.brilho)) for c in t["ativo"])
             pygame.draw.rect(tela, (0, 0, 0), r.move(0, 4))                         # sombra
             pygame.draw.rect(tela, cor, r)
-            pygame.draw.rect(tela, VERMELHO_ESCURO, r, 3)
-            pygame.draw.rect(tela, VERMELHO_CLARO, r.inflate(-8, -8), 2)
-            _cantos(tela, r, (255, 150, 150))
+            pygame.draw.rect(tela, t["ativo_escuro"], r, 3)
+            pygame.draw.rect(tela, t["ativo_claro"], r.inflate(-8, -8), 2)
+            _cantos(tela, r, t["cantos_ativo"])
         else:
             pygame.draw.rect(tela, (0, 0, 0), r.move(0, 3))
-            pygame.draw.rect(tela, FUNDO_BOTAO, r)
-            pygame.draw.rect(tela, VERMELHO, r, 3)
-            _cantos(tela, r, VERMELHO)
+            pygame.draw.rect(tela, t["fundo"], r)
+            pygame.draw.rect(tela, t["borda"], r, 3)
+            _cantos(tela, r, t["borda"])
         letras = self.letras.get(bid)
         if letras is None:
             texto = SAIR_DO_JOGO.get(self.nome, "Sair do Jogo") if bid == "sair" else TEXTOS.get(bid, bid)
             letras = self.fonte.render(texto, True, BRANCO)
         if ativo:
             sombra = letras.copy()
-            sombra.fill((90, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MULT)
+            sombra.fill(t["sombra_letra"] + (255,), special_flags=pygame.BLEND_RGBA_MULT)
             tela.blit(sombra, sombra.get_rect(center=(r.centerx + 2, r.centery + 3)))
         tela.blit(letras, letras.get_rect(center=r.center))
         if ativo:                                                                    # setinhas balançando

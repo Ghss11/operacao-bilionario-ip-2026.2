@@ -11,22 +11,22 @@
 #   Do Gabriel: a coleta (itens sorteados nos esconderijos e no chão), senhas.py (cofres com
 #               senha, leitor facial da sala secreta, autodestruição e pistas) e entregas.py
 #               (bolsa + caixa de correio, relógio que tira estrelas e os flagras da fase 3B).
-#   Do Louro:   cenas/tela_escolha_fase.py (escolha de mansão com estrelas) e recordes.py
+#   Do Felipe:  cenas/tela_escolha_fase.py (escolha de mansão com estrelas) e recordes.py
 #               (as estrelas ficam salvas em recordes.json, mesmo fechando o jogo).
 #
 # Rodar (na pasta do projeto):  python main.py   (ou  python teste.py)
 #
 # Tela inicial:  ↑ ↓ / mouse escolher · ENTER confirmar
 # Na rua:        WASD/setas andar · E entrar na mansão · TAB escolher mansão · ESC/P pausa
+#                F na caixa de correio da frente da mansão: entregar a bolsa (termina a mansão)
 # Na mansão:     WASD/setas · ESPAÇO (segurar) revistar · E/Q elevador ou escada
-#                ESPAÇO no cofre: digitar a senha · E no quadro da cozinha do Jesen: leitor facial
-#                F na caixa de correio do térreo: entregar o que está na bolsa
-#                E na porta de saída do térreo: sair · ESC/P pausa · I tarefas · M som
+#                ESPAÇO no cofre: digitar a senha DAQUELE cofre · E no quadro da cozinha do Jesen: leitor facial
+#                E na porta de saída do térreo: sair para a rua · ESC/P pausa · I tarefas · M som
 # Apresentação:  F1 depurar · F2 próxima mansão (passa as trancadas) · F3 reinicia · F4 imortal · F11 tela cheia
 #
-# ESTRELAS: entregou 1/3 dos itens = 1 estrela, 2/3 = 2, todos = 3. Demorou mais que o tempo bom
-#           da mansão: -1 estrela; mais que o tempo máximo: -2 (dados/dados_fases.py, TEMPO_ESTRELAS).
-# A Mansão do Marcos abre com 2 estrelas no Braian, e a do Jesen com 2 no Marcos.
+# ESTRELAS: entregou 1/3 dos itens = 1 estrela, 2/3 = 2, todos = 3. O relógio tira 1 estrela aos 6 min,
+#           outra aos 8 e outra aos 10 (dados/dados_fases.py, LIMITES_TEMPO).
+# A Mansão do Marcos abre com 1 estrela no Braian, e a do Jesen com 1 no Marcos.
 
 import json
 import math
@@ -49,8 +49,9 @@ from entidades import CameraSeguranca, GerenciadorDesconfianca, criar_npc
 from dados.dados_fases import (FASES, MANSOES, RUA, VAZIO, FALAS, CREDITOS, CREDITOS_EXTRAS,
                                ESTRELAS_PARA_LIBERAR, DESCONFIANCA_SENHA_ERRADA, ACESSO_SALA_SECRETA,
                                FALA_FACIAL_OK, FALA_FACIAL_NEGADA, ITENS_SALA_SECRETA, FRASE_PEGA,
-                               FASES_COM_FLAGRAS, FLAGRAS_MAXIMO, ESPERA_ENTRE_FLAGRAS, FALAS_FLAGRA, TECLA_ENTREGA)
-from entregas import (Bolsa, Cronometro, desenhar_caixa_correio, painel_bolsa, painel_tempo, painel_flagras,
+                               FASES_COM_FLAGRAS, FLAGRAS_MAXIMO, ESPERA_ENTRE_FLAGRAS, FALAS_FLAGRA, TECLA_ENTREGA,
+                               COFRE_DO_RARO)
+from entregas import (Bolsa, Cronometro, destacar_caixa_rua, desenhar_porta_saida, painel_bolsa, painel_tempo, painel_flagras,
                       formatar_tempo)
 from senhas import (Fechadura, TecladoSenha, ScannerFacial, desenhar_caderninho, desenhar_alarme_autodestruicao,
                     desenhar_faixa_autodestruicao, DURACAO_AUTODESTRUICAO)
@@ -63,7 +64,9 @@ from tela_inicial import TelaArte, TelaOpcoes, TelaCreditos
 
 PASTA = os.path.dirname(os.path.abspath(__file__))
 FPS = 60
-MENUS = ("titulo", "opcoes", "creditos", "pausa", "fase_concluida", "derrota", "missao_concluida")
+MENUS = ("titulo", "opcoes", "creditos", "pausa", "fase_concluida", "derrota", "missao_concluida",
+         "vitoria_esposa", "derrota_esposa")
+TEMPO_MOSTRANDO_ENTREGA = 1.4                            # na rua: o tempo de ver a entrega antes do placar
 ESCADAS_ENTRE = [{"jesen_subsolo", "jesen_terreo"}]      # entre esses andares é escada (fade preto)
 
 
@@ -220,15 +223,22 @@ class Jogo:
         self.estado = "jogando"
         self.telas = {"titulo": TelaArte("inicial", esc="sair"), "pausa": TelaArte("pausa", esc="continuar"),
                       "fase_concluida": TelaArte("fase_concluida"), "derrota": TelaArte("derrota"),
-                      "missao_concluida": TelaArte("missao_concluida")}
+                      "missao_concluida": TelaArte("missao_concluida"),
+                      # fase 3B (esposa do Jesen): vitória e autodestruição com a arte própria
+                      "vitoria_esposa": TelaArte("vitoria_esposa", tema="verde"),
+                      "derrota_esposa": TelaArte("derrota_esposa")}
         self.opcoes = TelaOpcoes(self.telas["titulo"])
         self.creditos = TelaCreditos(self.telas["titulo"], CREDITOS, CREDITOS_EXTRAS)
         self.telas["opcoes"], self.telas["creditos"] = self.opcoes, self.creditos
+        self.entrega_pendente = False      # saiu da mansão com a bolsa e ainda não entregou no correio da rua
+        self.tempo_entregando = 0.0        # > 0: acabou de entregar (mostra a entrega e depois o placar)
         self.carregar_rua()
         self.ir_para_titulo()
 
     # ================================================================== telas (menus)
     def ir_para_titulo(self):
+        self.entrega_pendente = False                   # (largou a mansão pelo menu de pausa)
+        self.tempo_entregando = 0.0
         self.abrir_tela("titulo")
         self.sons.iniciar_trilha()
 
@@ -258,7 +268,7 @@ class Jogo:
         elif acao == "menu":
             self.ir_para_titulo()
         elif self.modo == "titulo":
-            if acao == "jogar":                         # JOGAR abre a escolha de mansão (Louro)
+            if acao == "jogar":                         # JOGAR abre a escolha de mansão (Felipe)
                 self.abrir_selecao("Escolha a mansão", "Qual bilionário vai ser investigado hoje?",
                                    de_onde="titulo")
             elif acao == "opcoes":
@@ -281,13 +291,12 @@ class Jogo:
             self.modo = "titulo"
         elif self.modo == "fase_concluida" and acao == "proxima":
             self.abrir_selecao()
-        elif self.modo == "derrota" and acao == "tentar":
+        elif self.modo in ("derrota", "derrota_esposa") and acao == "tentar":
             self.comecar_fase(self.indice_fase, self.porta_atual)
-        elif self.modo == "missao_concluida" and acao == "jogar_novamente":
-            self.melhores, self.concluidas, self.missao_mostrada = {}, set(), False
-            recordes.salvar({})                                 # começa a missão do zero
-            self.jogadora_rua.rect.center = self.rua.inicio
-            self.abrir_selecao("Missão nova!", "Comece de novo pela Mansão do Braian", de_onde="titulo")
+        elif self.modo in ("missao_concluida", "vitoria_esposa") and acao == "jogar_novamente":
+            # NÃO zera nada: as mansões continuam abertas e as estrelas continuam salvas
+            self.abrir_selecao("Escolha a mansão", "Todas as mansões estão abertas: jogue qualquer uma de novo",
+                               de_onde="fase")
 
     def alternar_tela_cheia(self):
         self.tela_cheia = not self.tela_cheia
@@ -306,6 +315,7 @@ class Jogo:
                 if (o.get("type") or o.get("class")) == "porta":
                     props = {p["name"]: p["value"] for p in o.get("properties", [])}
                     self.portas.append({"id": props["mansao"], "rect": pygame.Rect(o["x"], o["y"], o["width"], o["height"])})
+        self.caixas_rua = dict(self.rua.entregas)       # mansão -> caixa de correio da calçada
         self.jogadora_rua = Jogadora(*self.rua.inicio, folha(RUA["sprite"]))
         self.camera_rua = CameraRua(*self.rua.imagem.get_size())
 
@@ -322,6 +332,46 @@ class Jogo:
     def porta_perto(self):
         area = self.jogadora_rua.rect.inflate(20, 20)
         return next((p for p in self.portas if area.colliderect(p["rect"])), None)
+
+    def caixa_perto(self):
+        """A caixa de correio da rua em que ela está encostada (id da mansão) ou None."""
+        area = self.jogadora_rua.rect.inflate(60, 50)
+        return next((m for m, r in self.caixas_rua.items() if area.colliderect(r)), None)
+
+    def sair_para_a_rua(self):
+        """E na porta do térreo com coisa na bolsa: vai para a rua, na frente da mansão, levando a bolsa.
+        A mansão continua do jeito que estava (dá para voltar pela mesma porta antes de entregar)."""
+        self.entrega_pendente = True
+        self.ir_para_rua(self.porta_atual)
+        self.sons.tocar("elevador")
+        titulo = MANSOES[self.porta_atual]["titulo"].replace("Mansão do ", "")
+        self.hud.avisar(f"Leve a bolsa até a caixa de correio do {titulo} e aperte {TECLA_ENTREGA}!", 4.0)
+
+    def voltar_para_dentro(self):
+        """E na porta da mesma mansão, antes de entregar: volta para dentro, na porta de saída."""
+        self.entrega_pendente = False
+        self.modo = "mansao"
+        if self.nome_andar != self.fase["andar_inicial"]:
+            self.trocar_andar(self.fase["andar_inicial"])
+        self.posicionar(self.andar.saida.center if self.andar.saida else ponto_de_entrada(self.andar))
+        self.hud.mudar_andar(self.titulo_andar())
+        self.confirmar_saida = 0.0
+        self.sons.tocar("elevador")
+
+    def entregar_na_rua(self):
+        """F na caixa de correio certa: entrega tudo o que está na bolsa e termina a mansão."""
+        caixa = self.caixas_rua[self.porta_atual]
+        origem = self.camera_rua.aplicar(caixa).center
+        entregues = self.bolsa.esvaziar()
+        for item in entregues:
+            self.coletados[item.nome] += 1
+            self.hud.item_coletado(self.dados_itens[item.nome], origem=origem, silencioso=True)
+        n = len(entregues)
+        self.hud.avisar(f"Entregou {n} {'item' if n == 1 else 'itens'} no correio! Missão na "
+                        f"{MANSOES[self.porta_atual]['titulo']} concluída.", 3.0)
+        self.sons.tocar("raro" if any(i.tipo == "raro" for i in entregues) else "coletar")
+        self.entrega_pendente = False
+        self.tempo_entregando = TEMPO_MOSTRANDO_ENTREGA
 
     def estrelas_da_mansao(self, porta_id):
         return max(self.melhores.get(i, 0) for i in MANSOES[porta_id]["fases"])
@@ -360,11 +410,13 @@ class Jogo:
         self.ir_para_rua(porta)
         self.entrar(porta)
 
-    # ================================================================== ESCOLHA DE MANSÃO (tela do Louro)
+    # ================================================================== ESCOLHA DE MANSÃO (tela do Felipe)
     def abrir_selecao(self, titulo=None, subtitulo=None, de_onde="fase"):
-        """Tela do Louro com as 3 mansões: estrelas de cada uma e cadeado nas que ainda não abriram.
+        """Tela do Felipe com as 3 mansões: estrelas de cada uma e cadeado nas que ainda não abriram.
         Abre no JOGAR do menu, depois de cada mansão concluída e com TAB na rua.
         de_onde: para onde o ESC volta ("titulo", "rua" ou "fase" = depois de uma mansão -> menu)."""
+        self.entrega_pendente = False
+        self.tempo_entregando = 0.0
         self.selecao_de_onde = de_onde
         portas = list(MANSOES)
         estrelas, bloqueadas = {}, {}
@@ -374,7 +426,7 @@ class Jogo:
             if not self.liberada(porta):
                 ant = MANSOES[self.anterior(porta)]["titulo"].replace("Mansão do ", "")
                 bloqueadas[i] = f"Faça {ESTRELAS_PARA_LIBERAR} estrelas no {ant}"
-        if self.modo == "fase_concluida":
+        if self.modo in ("fase_concluida", "vitoria_esposa", "missao_concluida"):
             concluida = portas.index(self.porta_atual) + 1      # "PRÓXIMA" na mansão seguinte
         else:
             concluida = next((i for i, p in enumerate(portas) if p not in self.concluidas), len(portas))
@@ -408,15 +460,35 @@ class Jogo:
         self.sons.tocar("clique")
         self.ir_para_rua(self.porta_atual)
 
-    def ir_para_menu(self):                             # (a tela do Louro chama isto no ESC, se não tiver ao_voltar)
+    def ir_para_menu(self):                             # (a tela do Felipe chama isto no ESC, se não tiver ao_voltar)
         self.selecao = None
         self.ir_para_titulo()
 
     def atualizar_rua(self, dt):
-        if self.modo == "rua":
+        if self.tempo_entregando > 0:                   # acabou de entregar: espera um pouco e mostra o placar
+            self.tempo_entregando -= dt
+            if self.tempo_entregando <= 0:
+                self.tempo_entregando = 0.0
+                self.sair_da_mansao()
+                return
+        elif self.modo == "rua" and self.entrega_pendente:
+            self.cronometro.atualizar(dt)               # o relógio continua até a entrega
+            self.pisca_bolsa = max(0.0, self.pisca_bolsa - dt)
+        if self.modo == "rua" and self.tempo_entregando <= 0:
             self.jogadora_rua.mover(dt, pygame.key.get_pressed(), self.rua.paredes)
             p = self.porta_perto()
-            if p and not self.liberada(p["id"]):
+            caixa = self.caixa_perto()
+            minha = MANSOES[self.porta_atual]["titulo"].replace("Mansão do ", "")
+            if self.entrega_pendente and caixa == self.porta_atual:
+                n = len(self.bolsa)
+                self.hud.dica(TECLA_ENTREGA, f"Entregar {n} {'item' if n == 1 else 'itens'} e terminar a mansão")
+            elif self.entrega_pendente and caixa:
+                self.hud.dica(TECLA_ENTREGA, f"Essa caixa não é a sua: entregue na caixa do {minha}")
+            elif self.entrega_pendente and p and p["id"] == self.porta_atual:
+                self.hud.dica("E", f"Voltar para dentro da {MANSOES[p['id']]['titulo']}")
+            elif self.entrega_pendente and p:
+                self.hud.dica("E", f"Primeiro entregue a bolsa na caixa de correio do {minha}")
+            elif p and not self.liberada(p["id"]):
                 self.hud.dica("E", self.aviso_trancada(p["id"]))
             elif p:
                 n = self.estrelas_da_mansao(p["id"])
@@ -453,12 +525,26 @@ class Jogo:
                 self.tela.blit(veu, (r.x, r.y - 100))
                 cadeado(self.tela, r.centerx, r.y - 48, 1.8)
         self.jogadora_rua.desenhar(self.tela, cam)
+        levando = self.entrega_pendente or self.tempo_entregando > 0
+        if levando and self.porta_atual in self.caixas_rua:      # a caixa de correio certa, piscando
+            r = cam.aplicar(self.caixas_rua[self.porta_atual])
+            texto = "ENTREGUE!" if self.tempo_entregando > 0 else f"{TECLA_ENTREGA}: ENTREGAR AQUI"
+            destacar_caixa_rua(self.tela, r, self.tempo_menus, self.fonte_peq_negrito, texto)
         total = sum(self.melhores.values())
         maximo = 3 * sum(len(m["fases"]) for m in MANSOES.values())
         self.hud.desenhar_rua(self.tela, "Rua dos Bilionários", total, maximo)
+        if levando:                                     # relógio e bolsa da mansão que ela acabou de sair
+            painel_tempo(self.tela, self.fonte_peq_negrito, self.fonte_peq, self.cronometro, LARGURA - 10, 10,
+                         self.tempo_menus)
+            painel_bolsa(self.tela, self.fonte_peq_negrito, self.fonte_peq, len(self.bolsa), LARGURA - 10, 64,
+                         self.pisca_bolsa)
         if self.modo == "escolha":
             self.desenhar_escolha()
-        self.faixa_de_ajuda("WASD andar · E entrar · TAB mansões · F2 próxima mansão · M som · ESC pausa")
+        if self.entrega_pendente:
+            self.faixa_de_ajuda(f"WASD andar · {TECLA_ENTREGA} na caixa de correio: entregar · "
+                                "E na porta: voltar para dentro · M som · ESC pausa")
+        else:
+            self.faixa_de_ajuda("WASD andar · E entrar · TAB mansões · F2 próxima mansão · M som · ESC pausa")
 
     def desenhar_escolha(self):
         """Na porta do Jesen: com qual personagem jogar."""
@@ -515,6 +601,7 @@ class Jogo:
         self.nome_andar = self.fase["andar_inicial"]
         self.andar = self.andares[self.nome_andar]
         self.camera = ativar_andar(self.andar)
+        self.preparar_cofres()                            # (antes das câmeras, que usam os móveis)
         self.jogadora = Jogadora(*ponto_de_entrada(self.andar), folha(self.fase["jogadora"]))
         self.posicionar(ponto_de_entrada(self.andar))
         self.gerente = GerenciadorDesconfianca()          # barra de desconfiança (Tiago)
@@ -538,7 +625,9 @@ class Jogo:
         self.espera_flagra = {}           # quem já contou: id -> segundos até poder contar de novo
         self.pisca_flagra = 0.0
         self.pisca_bolsa = 0.0
-        self.confirmar_saida = 0.0        # E na saída com itens na bolsa: precisa apertar de novo
+        self.confirmar_saida = 0.0        # E na saída com a bolsa vazia: precisa apertar de novo
+        self.entrega_pendente = False     # (na rua, levando a bolsa para o correio)
+        self.tempo_entregando = 0.0
         self.pendente = None
         self.transicao = Transicao(LARGURA, ALTURA)
         self.estado = "jogando"           # jogando / perdeu
@@ -546,7 +635,7 @@ class Jogo:
         self.motivo_pega = "pega"
         self.estrelas_antes = 0
         self.alertou = False
-        fase_hud = dict(self.fase, mensagem_final="Tudo entregue! Agora é só sair pela porta do térreo.")
+        fase_hud = dict(self.fase, mensagem_final="Tudo entregue no correio!")
         self.hud.iniciar_fase(fase_hud)
         self.hud.mostrar_desconfianca = not self.modo_flagras
         self.hud.mudar_andar(self.titulo_andar())
@@ -582,6 +671,20 @@ class Jogo:
         for nome, andar in self.andares.items():
             self.cameras[nome] = [CameraSeguranca(c, andar.esconderijos) for c in andar.cameras]
 
+    def preparar_cofres(self):
+        """Todo cofre guarda um item RARO. O raro da mansão vai para o cofre escolhido em COFRE_DO_RARO
+        (no Jesen: o quadro da caveira); os outros "cofres" do mapa viram móveis comuns, sem senha."""
+        cofres = [(nome, i) for nome, andar in self.andares.items()
+                  for i, e in enumerate(andar.esconderijos) if e["tipo"] == "cofre"]
+        raros = sum(d["quantidade"] for d in self.fase["itens"] if d["tipo"] == "raro")
+        escolhido = COFRE_DO_RARO.get(str(self.fase["numero"]))
+        cofres.sort(key=lambda c: self.andares[c[0]].esconderijos[c[1]]["nome"] != escolhido)   # o escolhido primeiro
+        self.cofres = cofres[:raros]      # os cofres de verdade (um por item raro)
+        for nome, i in cofres[raros:]:
+            e = self.andares[nome].esconderijos[i]
+            e["tipo"] = "armario"
+            e["tempo_busca"] = min(e["tempo_busca"], 2.0)
+
     def sortear_itens(self):
         """Sorteia onde cada item fica: dentro de um esconderijo ou à vista no chão."""
         vagas = []
@@ -593,18 +696,19 @@ class Jogo:
         self.conteudo, self.no_chao, self.revistados = {}, [], set()
         # O que o dono esconde na SALA SECRETA vai para os móveis de lá
         nome_secreto = ITENS_SALA_SECRETA.get(self.fase.get("fase_jesen"))
-        na_secreta = [v for v in vagas if v[0] == "esconderijo" and self.na_sala_secreta(v[1], v[2])]
+        na_secreta = [v for v in vagas if v[0] == "esconderijo" and self.na_sala_secreta(v[1], v[2])
+                      and (v[1], v[2]) not in self.cofres]
         for item in [i for i in itens if i.nome == nome_secreto]:
             if na_secreta:
                 vaga = na_secreta.pop()
                 vagas.remove(vaga)
                 itens.remove(item)
                 self.conteudo[(vaga[1], vaga[2])] = item
-        # Os itens RAROS vão primeiro para dentro de um cofre (que precisa de senha)
-        cofres = [v for v in vagas if v[0] == "esconderijo" and self.eh_cofre(v[1], v[2])]
+        # Os itens RAROS vão para dentro dos cofres (cada um com a sua senha), na ordem dos cofres
+        cofres = [("esconderijo", nome, i) for nome, i in self.cofres]
         for item in [i for i in itens if i.tipo == "raro"]:
             if cofres:
-                vaga = cofres.pop()
+                vaga = cofres.pop(0)
                 vagas.remove(vaga)
                 itens.remove(item)
                 self.conteudo[(vaga[1], vaga[2])] = item
@@ -648,11 +752,17 @@ class Jogo:
                    for p in self.passagens)
 
     def criar_fechaduras(self):
-        """Uma senha para todos os cofres da mansão (+ a da sala secreta, quando ela precisa de senha).
-        As senhas ficam em pistas (papéis) escondidas em esconderijos vazios fora da sala secreta."""
-        self.fechadura_cofre = None
-        if any(self.eh_cofre(n, i) for n, a in self.andares.items() for i in range(len(a.esconderijos))):
-            self.fechadura_cofre = Fechadura("cofre", "Cofres")
+        """Uma senha para CADA cofre (+ a da sala secreta, quando ela precisa de senha).
+        As senhas ficam em pistas (papéis) escondidas em esconderijos vazios fora da sala secreta,
+        e cada pista diz de qual cofre ela é."""
+        self.fechaduras_cofre = {}        # (andar, índice do esconderijo) -> Fechadura daquele cofre
+        senhas_usadas = set()
+        for nome, i in self.cofres:
+            f = Fechadura("cofre", self.andares[nome].esconderijos[i]["nome"])
+            while f.senha in senhas_usadas:            # dois cofres nunca com a mesma senha
+                f = Fechadura("cofre", f.nome)
+            senhas_usadas.add(f.senha)
+            self.fechaduras_cofre[(nome, i)] = f
         livres = []
         for nome, andar in self.andares.items():
             for i, e in enumerate(andar.esconderijos):
@@ -669,8 +779,7 @@ class Jogo:
                 f.descoberta = True       # sem lugar para a pista: a senha já vem anotada
 
     def fechaduras(self):
-        lista = [self.fechadura_cofre] if self.fechadura_cofre else []
-        return lista + [p["fechadura"] for p in self.passagens]
+        return list(self.fechaduras_cofre.values()) + [p["fechadura"] for p in self.passagens]
 
     def bloqueios(self):
         """Passagens ainda trancadas funcionam como parede."""
@@ -686,8 +795,8 @@ class Jogo:
 
     def cofre_trancado_perto(self):
         i = self.esconderijo_perto()
-        if i is not None and self.eh_cofre(self.nome_andar, i) and self.fechadura_cofre \
-                and not self.fechadura_cofre.aberta:
+        f = self.fechaduras_cofre.get((self.nome_andar, i))
+        if i is not None and f and not f.aberta:
             return i
         return None
 
@@ -723,7 +832,8 @@ class Jogo:
             self.teclado = None
             if resultado == "certa":
                 self.sons.tocar("raro")
-                self.hud.avisar("Senha certa! A passagem abriu." if perigo else "Senha certa! Cofres abertos.", 3.0)
+                self.hud.avisar("Senha certa! A passagem abriu." if perigo else
+                                "Senha certa! O cofre abriu: segure ESPAÇO para pegar.", 3.0)
         elif resultado == "errada":
             if self.teclado.perigo:                     # sala secreta: AUTODESTRUIÇÃO
                 self.teclado = None
@@ -751,8 +861,9 @@ class Jogo:
 
     def achou_pista(self, nome_esconderijo, fechadura):
         fechadura.descoberta = True
+        rotulo = "PISTA: SENHA DA SALA SECRETA" if fechadura.tipo == "sala" else "PISTA: SENHA DE UM COFRE"
         self.hud.mostrar_mensagem(nome_esconderijo, fechadura.texto_pista, cor=(255, 215, 80),
-                                  rotulo="PISTA: SENHA " + fechadura.nome.upper(), icone="documento.png")
+                                  rotulo=rotulo, icone="documento.png")
         self.hud.avisar("Senha anotada no caderninho!", 2.5)
         self.sons.tocar("coletar")
 
@@ -769,17 +880,19 @@ class Jogo:
         return self.andar.elevador is not None and self.jogadora.rect.colliderect(self.andar.elevador)
 
     def na_saida(self):
-        """A porta de saída do térreo (se o mapa não tiver porta, a caixa de correio também serve de saída)."""
-        if self.andar.saida is not None:
-            return self.jogadora.rect.colliderect(self.andar.saida.inflate(8, 8))
-        return self.andar.entrega is not None and self.jogadora.rect.colliderect(self.andar.entrega.inflate(40, 40))
+        """Encostada na porta de saída do térreo? (nunca junto com a escada/elevador)"""
+        if self.andar.saida is None or self.no_elevador():
+            return False
+        return self.jogadora.rect.colliderect(self.andar.saida.inflate(8, 8))
 
     def tentar_sair(self):
-        """E na porta: se ainda tem coisa na bolsa, avisa primeiro (apertar E de novo sai mesmo assim)."""
-        if len(self.bolsa) and self.confirmar_saida <= 0:
-            n = len(self.bolsa)
-            self.hud.avisar(f"{n} {'item' if n == 1 else 'itens'} na bolsa! Entregue na caixa de correio "
-                            f"({TECLA_ENTREGA}) ou aperte E de novo para sair sem eles.", 4.0)
+        """E na porta: com coisa na bolsa, sai para a rua para entregar no correio.
+        De bolsa vazia, avisa primeiro (apertar E de novo termina a mansão sem nada)."""
+        if len(self.bolsa):
+            self.sair_para_a_rua()
+            return
+        if self.confirmar_saida <= 0:
+            self.hud.avisar("A bolsa está vazia! Aperte E de novo para ir embora sem nada.", 4.0)
             self.confirmar_saida = 4.0
             self.sons.tocar("vazio")
             return
@@ -865,27 +978,10 @@ class Jogo:
             self.sons.tocar("flagrado")
         dados = self.dados_itens[item.nome]
         self.hud.mostrar_mensagem(item.nome, item.mensagem, cor=item.cor, icone=dados.get("icone"),
-                                  rotulo=f"NA BOLSA ({len(self.bolsa)}) · ENTREGUE NA CAIXA DE CORREIO")
+                                  rotulo=f"NA BOLSA ({len(self.bolsa)}) · ENTREGUE NO CORREIO DA RUA")
         self.sons.tocar("raro" if item.tipo == "raro" else "coletar")
-
-    def na_caixa(self):
-        """Perto da caixa de correio do térreo?"""
-        return self.andar.entrega is not None and self.jogadora.rect.colliderect(self.andar.entrega.inflate(70, 70))
-
-    def entregar(self):
-        """F na caixa de correio: tudo o que está na bolsa passa a contar (itens, pontos e estrelas)."""
-        if not len(self.bolsa):
-            self.hud.avisar("A bolsa está vazia. Revistar os móveis: segure ESPAÇO.", 2.5)
-            self.sons.tocar("vazio")
-            return
-        origem = self.camera.aplicar(self.andar.entrega).center
-        entregues = self.bolsa.esvaziar()
-        for item in entregues:
-            self.coletados[item.nome] += 1
-            self.hud.item_coletado(self.dados_itens[item.nome], origem=origem, silencioso=True)
-        n = len(entregues)
-        self.hud.avisar(f"Entregou {n} {'item' if n == 1 else 'itens'} na caixa de correio!", 2.5)
-        self.sons.tocar("raro" if any(i.tipo == "raro" for i in entregues) else "coletar")
+        if len(self.bolsa) + self.achados() >= self.total_itens:
+            self.hud.avisar("Pegou tudo! Saia pela porta do térreo (E) e entregue no correio da rua.", 4.5)
 
     def sair_da_mansao(self, pega=False, motivo="pega"):
         self.motivo_derrota = motivo
@@ -896,7 +992,7 @@ class Jogo:
         tinha_proxima = self.liberada(proxima)
         self.melhores[self.indice_fase] = max(recorde, estrelas)
         if not pega:
-            recordes.registrar(self.indice_fase, estrelas)     # salva no recordes.json (Louro)
+            recordes.registrar(self.indice_fase, estrelas)     # salva no recordes.json (Felipe)
         tem_proxima = self.liberada(proxima)
         self.resultado = {"estrelas": estrelas, "achados": self.achados(), "total": self.total_itens,
                           "pontos": self.hud.pontos, "recorde": recorde, "tempo": self.cronometro.tempo,
@@ -905,11 +1001,15 @@ class Jogo:
                           "liberou": MANSOES[proxima]["titulo"] if tem_proxima and not tinha_proxima else None,
                           "trancada": MANSOES[proxima]["titulo"] if not tem_proxima else None}
         self.sons.tocar("derrota" if pega else "vitoria")
-        if pega:
-            self.abrir_tela("derrota")
+        esposa_jesen = self.fase.get("fase_jesen") == "3b"
+        if pega:                                        # a esposa do Jesen tem a tela da autodestruição
+            self.abrir_tela("derrota_esposa" if esposa_jesen and motivo == "autodestruicao" else "derrota")
             return
         self.concluidas.add(self.porta_atual)
-        if len(self.concluidas) == len(MANSOES) and not self.missao_mostrada:
+        if esposa_jesen:                                # vitória da esposa do Jesen: a arte própria
+            self.missao_mostrada = self.missao_mostrada or len(self.concluidas) == len(MANSOES)
+            self.abrir_tela("vitoria_esposa")
+        elif len(self.concluidas) == len(MANSOES) and not self.missao_mostrada:
             self.missao_mostrada = True                 # saiu das 3 mansões: fim da missão!
             self.abrir_tela("missao_concluida")
         else:
@@ -956,18 +1056,12 @@ class Jogo:
                 return
         elif self.estado == "jogando" and not self.transicao.ativa and not self.teclado and not self.scanner:
             i = self.esconderijo_perto()
-            if self.na_caixa():
+            if self.na_saida():
                 n = len(self.bolsa)
                 if n:
-                    self.hud.dica(TECLA_ENTREGA, f"Entregar {n} {'item' if n == 1 else 'itens'} na caixa de correio")
+                    self.hud.dica("E", f"Sair para a rua e entregar {n} {'item' if n == 1 else 'itens'} no correio")
                 else:
-                    self.hud.dica(TECLA_ENTREGA, "Caixa de correio: traga os itens da bolsa aqui")
-            elif self.na_saida():
-                n = self.cronometro.estrelas_finais(H.estrelas_por_itens(self.achados(), self.total_itens))
-                if len(self.bolsa):
-                    self.hud.dica("E", f"Sair ({len(self.bolsa)} na bolsa ainda não foram entregues!)")
-                else:
-                    self.hud.dica("E", f"Sair da mansão com {n} de 3 estrelas")
+                    self.hud.dica("E", "Sair da mansão (a bolsa está vazia)")
             elif self.passagem_perto():
                 self.hud.dica("E", "Examinar o quadro... tem um leitor facial escondido!")
             elif self.cofre_trancado_perto() is not None:
@@ -1070,10 +1164,9 @@ class Jogo:
                 pygame.draw.rect(self.tela, (120, 90, 50), r, max(1, round(2 * e)))
             elif p["fechadura"].descoberta and p["fechadura"].precisa_senha:
                 pygame.draw.rect(self.tela, (255, 215, 80), r, max(1, round(3 * e)), border_radius=4)
-        if self.andar.entrega is not None:              # caixa de correio (entrega)
-            r = cam.aplicar(self.andar.entrega)
-            desenhar_caixa_correio(self.tela, r.inflate(round(8 * e), round(14 * e)), bandeira=len(self.bolsa) > 0,
-                                   tempo=self.tempo_menus, destaque=len(self.bolsa) > 0)
+        if self.andar.saida is not None and getattr(self.andar, "visual_saida", None) == "porta_lateral":
+            desenhar_porta_saida(self.tela, cam.aplicar(self.andar.saida), e, self.tempo_menus,
+                                 self.fonte_peq_negrito)        # (Jesen: a porta na parede da sala "Saída")
         for nome, rect, item in self.no_chao:           # itens à vista
             if nome == self.nome_andar:
                 r = cam.aplicar(rect)
@@ -1125,8 +1218,8 @@ class Jogo:
         painel_bolsa(self.tela, self.fonte_peq_negrito, self.fonte_peq, len(self.bolsa), LARGURA - 10, y + 54,
                      self.pisca_bolsa)
         desenhar_caderninho(self.tela, self.fechaduras(), self.fonte_peq, 12, ALTURA - 32, self.depurar)
-        self.faixa_de_ajuda(f"{TECLA_ENTREGA} na caixa de correio: entregar · E na porta do térreo: sair · ESC pausa"
-                            " · I tarefas · M som · F1 depurar · F3 reiniciar")
+        self.faixa_de_ajuda("ESPAÇO revistar · E/Q escada · E na porta do térreo: sair e entregar no correio da rua"
+                            " · ESC pausa · I tarefas · M som")
         if self.imortal:
             self.texto("IMORTAL", LARGURA - 90, ALTURA - 24, (120, 255, 140))
         if self.estado == "perdeu":
@@ -1154,6 +1247,8 @@ class Jogo:
             self.telas[self.modo].desenhar(self.tela, dica=self.modo == "titulo")
             if self.modo == "fase_concluida":
                 self.desenhar_placar()
+            elif self.modo == "vitoria_esposa":
+                self.desenhar_placar(pygame.Rect(876, 368, 333, 104), borda=(214, 170, 66, 255))
             elif self.modo == "missao_concluida":
                 self.desenhar_placar_final()
             elif self.modo == "derrota" and self.motivo_derrota == "autodestruicao":
@@ -1163,11 +1258,11 @@ class Jogo:
                                               titulo="DEDURADA!",
                                               subtitulo=f"{FLAGRAS_MAXIMO} seguranças contaram tudo pro Jesen.")
 
-    def desenhar_placar(self):
+    def desenhar_placar(self, caixa=None, borda=(214, 26, 34, 255)):
         """Na fase concluída: as estrelas, os itens e os pontos da mansão."""
         r = self.resultado
-        caixa = pygame.Rect(873, 372, 326, 104)
-        H.painel(self.tela, caixa, 215, borda=(214, 26, 34, 255), raio=10)
+        caixa = caixa or pygame.Rect(873, 372, 326, 104)
+        H.painel(self.tela, caixa, 215, borda=borda, raio=10)
         H.fileira_estrelas(self.tela, caixa.centerx, caixa.y + 28, r["estrelas"], r=16)
         img = self.fonte.render(f"{r['achados']}/{r['total']} itens  ·  {r['pontos']} pts  ·  {formatar_tempo(r['tempo'])}",
                                 True, (255, 255, 255))
@@ -1265,7 +1360,7 @@ class Jogo:
                 if e.type == pygame.KEYDOWN and e.key == pygame.K_F11:
                     self.alternar_tela_cheia()
                 else:
-                    self.selecao.tratar_eventos([e])            # tela do Louro
+                    self.selecao.tratar_eventos([e])            # tela do Felipe
             elif e.type == pygame.KEYDOWN:
                 if self.modo == "mansao" and self.teclado:     # digitando senha
                     self.tecla_no_teclado(e)
@@ -1296,6 +1391,26 @@ class Jogo:
             porta = next(pid for pid, m in MANSOES.items() if proxima in m["fases"])
             self.comecar_fase(proxima, porta)
             self.sons.tocar("atalho")
+            return
+        if self.modo == "rua" and self.tempo_entregando > 0:
+            return                                      # acabou de entregar: espera o placar
+        if self.modo == "rua" and self.entrega_pendente:
+            minha = MANSOES[self.porta_atual]["titulo"].replace("Mansão do ", "")
+            p = self.porta_perto()
+            if k == pygame.K_f:
+                caixa = self.caixa_perto()
+                if caixa == self.porta_atual:
+                    self.entregar_na_rua()
+                elif caixa:
+                    self.sons.tocar("vazio")
+                    self.hud.avisar(f"Essa caixa não é a sua! Entregue na caixa de correio do {minha}.", 3.0)
+                else:
+                    self.hud.avisar(f"Chegue perto da caixa de correio do {minha} para entregar.", 2.5)
+            elif k == pygame.K_e and p and p["id"] == self.porta_atual:
+                self.voltar_para_dentro()
+            elif k in (pygame.K_e, pygame.K_TAB):
+                self.sons.tocar("vazio")
+                self.hud.avisar(f"Primeiro entregue a bolsa na caixa de correio do {minha} ({TECLA_ENTREGA}).", 3.0)
             return
         if self.modo == "rua":
             if k == pygame.K_TAB:
@@ -1343,10 +1458,12 @@ class Jogo:
             elif k == pygame.K_i:
                 self.hud.alternar_lista()
             elif k == pygame.K_SPACE and self.estado == "jogando" and self.cofre_trancado_perto() is not None:
-                nome = self.andar.esconderijos[self.cofre_trancado_perto()]["nome"]
-                self.abrir_teclado(self.fechadura_cofre, "Cofre: " + nome, "A senha abre todos os cofres da mansão")
-            elif k == pygame.K_f and self.estado == "jogando" and self.na_caixa() and not self.transicao.ativa:
-                self.entregar()
+                i = self.cofre_trancado_perto()
+                nome = self.andar.esconderijos[i]["nome"]
+                self.abrir_teclado(self.fechaduras_cofre[(self.nome_andar, i)], nome,
+                                   "Cada cofre tem a sua senha: procure a pista deste")
+            elif k == pygame.K_f and self.estado == "jogando":
+                self.hud.avisar("A caixa de correio fica na rua: saia pela porta do térreo (E) e entregue lá.", 3.0)
             elif k == pygame.K_e and self.estado == "jogando":
                 p = self.passagem_perto()
                 if self.na_saida() and not self.transicao.ativa:

@@ -34,6 +34,7 @@ class Andar:
         self.entregas = {}
         self.inicios = {}
         self.saida = None
+        self.visual_saida = None
         self.elevador = None
         self.visual_elevador = "porta"
         self.entrega = None
@@ -66,6 +67,7 @@ class Andar:
                     self.portas[props.get("mansao", "")] = rect
                 elif classe == "saida":
                     self.saida = rect
+                    self.visual_saida = props.get("visual")   # "porta_lateral": o jogo desenha a porta
                 elif classe == "esconderijo":
                     tipo = str(props.get("tipo", "gaveta")).lower().translate(SEM_ACENTO)   # "armário" = "armario"
                     self.esconderijos.append({"nome": obj["name"], "rect": rect, "tipo": tipo,

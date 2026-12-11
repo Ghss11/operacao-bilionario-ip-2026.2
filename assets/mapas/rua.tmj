@@ -705,6 +705,60 @@
      "rotation": 0,
      "visible": true,
      "point": true
+    },
+    {
+     "id": 61,
+     "name": "Caixa de correio (braian)",
+     "type": "entrega",
+     "x": 225,
+     "y": 668,
+     "width": 78,
+     "height": 110,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "mansao",
+       "type": "string",
+       "value": "braian"
+      }
+     ]
+    },
+    {
+     "id": 62,
+     "name": "Caixa de correio (marcos)",
+     "type": "entrega",
+     "x": 1014,
+     "y": 668,
+     "width": 78,
+     "height": 110,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "mansao",
+       "type": "string",
+       "value": "marcos"
+      }
+     ]
+    },
+    {
+     "id": 63,
+     "name": "Caixa de correio (jesen)",
+     "type": "entrega",
+     "x": 1797,
+     "y": 668,
+     "width": 78,
+     "height": 110,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "mansao",
+       "type": "string",
+       "value": "jesen"
+      }
+     ]
     }
    ],
    "opacity": 1,
@@ -716,7 +770,7 @@
  ],
  "tilesets": [],
  "nextlayerid": 3,
- "nextobjectid": 61,
+ "nextobjectid": 64,
  "properties": [
   {
    "name": "andar",

@@ -27,6 +27,13 @@ TELAS = {
     "fase_concluida": ["proxima", "menu", "sair"],
     "derrota": ["tentar", "menu", "sair"],
     "missao_concluida": ["jogar_novamente", "menu", "sair"],
+    "vitoria_esposa": ["jogar_novamente", "menu", "sair"],     # fase 3B: vitória (botões verdes)
+    "derrota_esposa": ["tentar", "menu", "sair"],              # fase 3B: autodestruição
+}
+
+# Telas cujos botões não têm moldura vermelha: as caixas vão escritas à mão (x0, y0, x1, y1 na arte original)
+CAIXAS_FIXAS = {
+    "vitoria_esposa": [(1144, 631, 1579, 711), (1144, 722, 1579, 801), (1144, 808, 1579, 887)],
 }
 
 
@@ -62,6 +69,18 @@ def mascara_setas(a, botoes):
     return cv2.dilate(mascara, np.ones((9, 9), np.uint8))
 
 
+def mascara_setas_inteira(a, botoes, margem=9):
+    """Como mascara_setas, mas apaga o retângulo inteiro da seta (o branco + o contorno escuro),
+    sem encostar na moldura do botão. Usada nas artes em que a seta tem contorno grosso."""
+    fina = mascara_setas(a, botoes)
+    mascara = np.zeros(fina.shape, np.uint8)
+    ys, xs = np.nonzero(fina)
+    if len(xs):
+        x0 = botoes[0][0]
+        mascara[max(0, ys.min() - margem):ys.max() + margem, max(0, xs.min() - margem):min(x0 - 1, xs.max() + margem)] = 255
+    return mascara
+
+
 def letras_do_botao(im, caixa, fator):
     x0, y0, x1, y1 = caixa
     corte = np.array(im.crop((x0 + 16, y0 + 12, x1 - 16, y1 - 12))).astype(int)
@@ -80,10 +99,11 @@ def preparar(nome, arquivo, dados):
     im = Image.open(arquivo).convert("RGB")
     a = np.array(im)
     ids = TELAS[nome]
-    botoes = achar_botoes(a, len(ids))
+    botoes = CAIXAS_FIXAS.get(nome) or achar_botoes(a, len(ids))
     if len(botoes) != len(ids):
         sys.exit(f"{nome}: achei {len(botoes)} botões, esperava {len(ids)}")
-    limpa = cv2.inpaint(a, mascara_setas(a, botoes), 6, cv2.INPAINT_TELEA)
+    mascara = mascara_setas_inteira(a, botoes) if nome.endswith("_esposa") else mascara_setas(a, botoes)
+    limpa = cv2.inpaint(a, mascara, 6, cv2.INPAINT_TELEA)
     fator = LARG / im.width
     Image.fromarray(limpa).resize((LARG, ALT), Image.LANCZOS).save(os.path.join(SAIDA, f"{nome}.png"))
     dados[nome] = {}
