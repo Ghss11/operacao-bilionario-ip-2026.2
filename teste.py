@@ -306,7 +306,12 @@ class Jogo:
     def alternar_tela_cheia(self):
         self.tela_cheia = not self.tela_cheia
         modo = (pygame.FULLSCREEN | pygame.SCALED) if self.tela_cheia else 0
-        self.tela = pygame.display.set_mode((LARGURA, ALTURA), modo)
+        try:
+            self.tela = pygame.display.set_mode((LARGURA, ALTURA), modo)
+        except pygame.error:                            # (o computador não aceitou: continua em janela)
+            self.tela_cheia = False
+            self.tela = pygame.display.set_mode((LARGURA, ALTURA))
+            self.hud.avisar("Este computador não deixou abrir em tela cheia.", 3.0)
 
     # ================================================================== RUA
     def carregar_rua(self):
