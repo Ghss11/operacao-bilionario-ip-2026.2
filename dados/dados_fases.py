@@ -1,0 +1,170 @@
+# dados/dados_fases.py
+# Tudo que muda de fase para fase fica AQUI (dados), e não no código do jogo.
+# Para mudar uma piada, uma quantidade, um sprite ou a dificuldade, mexa só neste arquivo.
+#
+# Cada fase é um dicionário com:
+#   nome                     nome completo da fase
+#   empresa                  etiqueta do HUD e da tela de abertura (CoinBaixa, Mita, NVidro)
+#   numero/titulo/subtitulo  como o nome aparece no HUD e na tela de abertura
+#   objetivo                 frase da tela de abertura
+#   andares                  arquivos dos mapas (mapas/<nome>.png + .tmj), de BAIXO para CIMA
+#   andar_inicial            onde a jogadora começa
+#   jogadora                 sprite da personagem (sprites/<nome>.png)
+#   npcs                     quem patrulha -> sprite (sprites/<nome>.png; o robô aspirador é "robo")
+#   porta_elevador           sprite da porta do elevador (None = escada, troca com fade)
+#   velocidade_desconfianca  multiplica a subida da barra (igual para todas as fases)
+#   fase_jesen               só na fase 3: "3a" (infiltrada) ou "3b" (esposa)
+#   cor_hud                  cor de destaque do HUD nesta fase
+#   itens                    lista de itens: nome, tipo (comum/exclusivo/raro), pontos,
+#                            quantidade, cor, icone (PNG em assets/imagens/itens/) e
+#                            mensagens (as piadas, uma é sorteada)
+
+# Todas as mansões têm a MESMA dificuldade; o desafio são as ESTRELAS:
+# achou 1/3 dos itens = 1 estrela, 2/3 = 2 estrelas, todos = 3 estrelas.
+VELOCIDADE_DESCONFIANCA = 1.4
+
+# Andares listados de BAIXO para CIMA: a tecla E sobe (próximo da lista) e Q desce (anterior).
+FASES = [
+    {
+        "nome": "Fase 1 · Mansão do Braian (CoinBaixa)",
+        "numero": "1",
+        "empresa": "CoinBaixa",
+        "titulo": "Mansão do Braian",
+        "subtitulo": "a esposa",
+        "objetivo": "Pegue os segredos cripto do Braian e saia pela caixa de correio.",
+        "andares": ["braian_terreo", "braian_andar1", "braian_andar2"],
+        "andar_inicial": "braian_terreo",
+        "jogadora": "esposa_braian",
+        "npcs": {"seguranca": "seguranca", "marido": "braian", "robo": "robo"},
+        "porta_elevador": None,                       # escadaria: troca de andar com fade
+        "velocidade_desconfianca": VELOCIDADE_DESCONFIANCA,
+        "cor_hud": (247, 147, 26),                    # laranja bitcoin
+        "itens": [
+            {"nome": "Documento secreto", "icone": "documento.png", "tipo": "comum", "pontos": 1, "quantidade": 4, "cor": (90, 140, 255),
+             "mensagens": ["Senha da carteira cripto, escrita num guardanapo. Segurança máxima.",
+                           "Lista das 47 gavetas onde ele esconde carteiras.",
+                           "Previsão do bitcoin: 'agora vai subir' (versão 847)."]},
+            {"nome": "NFT de macaco triste", "icone": "macaco_triste.png", "tipo": "exclusivo", "pontos": 2, "quantidade": 3, "cor": (160, 110, 70),
+             "mensagens": ["Comprado por 2 milhões. Hoje vale um pastel."]},
+            {"nome": "Pen drive do Iate 3", "icone": "pendrive_iate.png", "tipo": "exclusivo", "pontos": 3, "quantidade": 2, "cor": (60, 200, 110),
+             "mensagens": ["O iate 3 já foi vendido pra pagar o iate 4."]},
+            {"nome": "Bitcoin original", "icone": "bitcoin.png", "tipo": "raro", "pontos": 10, "quantidade": 1, "cor": (247, 147, 26),
+             "mensagens": ["O primeiro bitcoin da história. Ele guardava na gaveta de meias."]},
+        ],
+    },
+    {
+        "nome": "Fase 2 · Mansão do Marcos (Mita)",
+        "numero": "2",
+        "empresa": "Mita",
+        "titulo": "Mansão do Marcos",
+        "subtitulo": "a esposa",
+        "objetivo": "Pegue os segredos do Marcos e saia pela caixa de correio.",
+        "andares": ["mita_terreo", "mita_andar1", "mita_andar2"],
+        "andar_inicial": "mita_terreo",
+        "jogadora": "esposa_marcos",
+        "npcs": {"seguranca": "seguranca", "marido": "marcos"},
+        "porta_elevador": "elevador_porta_mita",
+        "velocidade_desconfianca": VELOCIDADE_DESCONFIANCA,
+        "cor_hud": (63, 160, 255),                    # azul Mita
+        "itens": [
+            {"nome": "Documento secreto", "icone": "documento.png", "tipo": "comum", "pontos": 1, "quantidade": 4, "cor": (90, 140, 255),
+             "mensagens": ["Lista de tudo que o microfone do seu celular ouviu hoje.",
+                           "Rascunho do novo nome da empresa (o 14º).",
+                           "Planilha: 'pessoas que eu sigo pra ver se me seguem de volta'."]},
+            {"nome": "Senha do Instagram do CR8", "icone": "senha_cr8.png", "tipo": "exclusivo", "pontos": 2, "quantidade": 3, "cor": (230, 70, 160),
+             "mensagens": ["Senha: SIUUU123. Ele usa a mesma em tudo."]},
+            {"nome": "Relatório dos directs da ex do Marcos", "icone": "relatorio_directs.png", "tipo": "exclusivo", "pontos": 3, "quantidade": 2, "cor": (200, 60, 60),
+             "mensagens": ["Visualizou 47 stories dela hoje. Curtiu nenhum. Estratégia."]},
+            {"nome": "Protótipo do Mita Glasses", "icone": "mita_glasses.png", "tipo": "raro", "pontos": 10, "quantidade": 1, "cor": (63, 210, 255),
+             "mensagens": ["Ainda sem pernas no avatar, mas agora com óculos."]},
+        ],
+    },
+    {
+        "nome": "Fase 3A · Mansão do Jesen (a infiltrada)",
+        "numero": "3A",
+        "empresa": "NVidro",
+        "titulo": "Mansão do Jesen",
+        "subtitulo": "a infiltrada",
+        "objetivo": "Roube as GPUs e as jaquetas do Jesen e saia pela caixa de correio.",
+        "andares": ["jesen_subsolo", "jesen_terreo", "jesen_andar1", "jesen_andar2", "jesen_andar3"],
+        "andar_inicial": "jesen_terreo",
+        "jogadora": "infiltrada",
+        "npcs": {"seguranca": "seguranca", "esposa": "esposa_jesen"},
+        "fase_jesen": "3a",
+        "porta_elevador": "elevador_porta_jesen",
+        "velocidade_desconfianca": VELOCIDADE_DESCONFIANCA,
+        "cor_hud": (118, 210, 30),                    # verde NVidro
+        "itens": [
+            {"nome": "Documento secreto", "icone": "documento.png", "tipo": "comum", "pontos": 1, "quantidade": 5, "cor": (90, 140, 255),
+             "mensagens": ["Manual 'Como tirar a jaqueta'. Página 1: não tire.",
+                           "Lista de compras: jaqueta, jaqueta, jaqueta.",
+                           "Roteiro da palestra de 4 horas (2 só sobre a jaqueta)."]},
+            {"nome": "GPU", "icone": "gpu.png", "tipo": "exclusivo", "pontos": 3, "quantidade": 3, "cor": (118, 185, 0),
+             "mensagens": ["Preço: 1 rim e meio."]},
+            {"nome": "Jaqueta de couro nº 147", "icone": "jaqueta_147.png", "tipo": "exclusivo", "pontos": 2, "quantidade": 3, "cor": (40, 40, 40),
+             "mensagens": ["Igual às outras 199. Ele não vai perceber."]},
+            {"nome": "GPU dourada", "icone": "gpu_dourada.png", "tipo": "raro", "pontos": 10, "quantidade": 1, "cor": (230, 190, 60),
+             "mensagens": ["Edição limitada. Esquenta tanto que dá pra fritar um ovo."]},
+        ],
+    },
+    {
+        "nome": "Fase 3B · Mansão do Jesen (a esposa)",
+        "numero": "3B",
+        "empresa": "NVidro",
+        "titulo": "Mansão do Jesen",
+        "subtitulo": "a esposa",
+        "objetivo": "Ache as provas de que o Jesen tem outra e saia pela caixa de correio.",
+        "andares": ["jesen_subsolo", "jesen_terreo", "jesen_andar1", "jesen_andar2", "jesen_andar3"],
+        "andar_inicial": "jesen_terreo",
+        "jogadora": "esposa_jesen",
+        "npcs": {"seguranca": "seguranca", "jesen": "jesen"},
+        "fase_jesen": "3b",
+        "porta_elevador": "elevador_porta_jesen",
+        "velocidade_desconfianca": VELOCIDADE_DESCONFIANCA,
+        "cor_hud": (150, 255, 60),                    # verde neon
+        "itens": [
+            {"nome": "Bilhete assinado 'J.'", "icone": "bilhete_j.png", "tipo": "comum", "pontos": 1, "quantidade": 4, "cor": (240, 240, 230),
+             "mensagens": ["Tem um desenho de placa de vídeo no lugar do coração."]},
+            {"nome": "Recibo de jantar em Taipei", "icone": "recibo_taipei.png", "tipo": "exclusivo", "pontos": 2, "quantidade": 3, "cor": (220, 210, 170),
+             "mensagens": ["Duas sobremesas. Ele diz que comeu as duas."]},
+            {"nome": "Jaqueta de couro tamanho P", "icone": "jaqueta_p.png", "tipo": "exclusivo", "pontos": 3, "quantidade": 3, "cor": (30, 30, 30),
+             "mensagens": ["Ele usa G. Interessante..."]},
+        ],
+    },
+]
+
+# A RUA DOS BILIONÁRIOS: cada porta do mapa "rua" leva a uma mansão.
+# "fases" = índices em FASES; mais de uma = a jogadora escolhe a personagem na porta.
+RUA = {"mapa": "rua", "sprite": "infiltrada"}
+MANSOES = {
+    "braian": {"titulo": "Mansão do Braian", "fases": [0]},
+    "marcos": {"titulo": "Mansão do Marcos", "fases": [1]},
+    "jesen": {"titulo": "Mansão do Jesen", "fases": [2, 3]},
+}
+
+# Quando a gaveta está vazia
+VAZIO = ["Só tinha meias.", "Um carregador de celular de 2009.", "47 manuais de 'como ser bilionário'.",
+         "Nada. Só poeira e um boleto.", "Um bilhete: 'aqui não, tente a próxima gaveta'."]
+
+# Falas dos balões (quem -> lista). 'marido' usa a lista do marido da fase.
+FALAS = {
+    "braian": ["Querida, o bitcoin caiu, vamos ter que vender o terceiro iate.",
+               "Amor, vendi o iate pra comprar outro iate. Foi investimento.",
+               "Alguém viu minha carteira de cripto? Deixei em uma das 47 gavetas."],
+    "marcos": ["Amor, mudei o nome da empresa de novo.",
+               "Você viu o logo novo? Ficou azul, mas um azul diferente.",
+               "Querida, por que tem alguém na câmera 37? Ah, sou eu."],
+    "esposa": ["Estranho... sumiu mais uma GPU da sala de servidores.",
+               "Por que tem pegada de salto alto no closet das jaquetas?"],
+    "jesen": ["Amor, foi só um jantar de negócios em Taipei!",
+              "Por que você tá mexendo nas minhas jaquetas? São todas iguais!",
+              "Larga esse recibo. Duas sobremesas é normal, eu como muito."],
+    "seguranca": ["Ninguém passa sem crachá.", "Hm? Deve ter sido o robô aspirador.",
+                  "Turno de 12 horas e nem um café..."],
+    "robo": ["BIP! Intrusa detectada... brincadeira, era um farelo.", "BIP BIP. Sujeira nível bilionário."],
+}
+
+# Quanto cada tipo de ameaça enche a barra (por segundo, vendo a jogadora)
+DESCONFIANCA = {"camera": 18, "seguranca": 24, "marido": 18, "esposa": 26, "jesen": 26, "robo": 30}
+ALCANCE_VISAO = {"seguranca": 230, "marido": 200, "esposa": 230, "jesen": 230, "robo": 90}
+VELOCIDADE_NPC = {"seguranca": 75, "marido": 55, "esposa": 65, "jesen": 60, "robo": 95}
