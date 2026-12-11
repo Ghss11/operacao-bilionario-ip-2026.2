@@ -84,6 +84,19 @@ def _seta(tela, x, y, direcao, tam=15):
                 pygame.draw.rect(tela, cor, (px + d, y + linha * p + d, p, p))
 
 
+def _quebrar(fonte, texto, largura):
+    """Divide o texto em linhas que cabem na largura (quebra entre as palavras)."""
+    linhas, atual = [], ""
+    for palavra in texto.split():
+        teste = (atual + " " + palavra).strip()
+        if atual and fonte.size(teste)[0] > largura:
+            linhas.append(atual)
+            atual = palavra
+        else:
+            atual = teste
+    return linhas + [atual]
+
+
 class TelaArte:
     """Uma tela feita da arte do grupo: o fundo + os botões, que o jogo redesenha por cima
     (o escolhido acende em vermelho, com as setinhas balançando).
@@ -326,8 +339,9 @@ class TelaCreditos:
             y = caixa.y + 118 + (i // colunas) * 74
             img = self.fonte_nome.render(nome, True, BRANCO)
             tela.blit(img, img.get_rect(midtop=(cx, y)))
-            img = self.fonte_papel.render(papel, True, (200, 200, 214))
-            tela.blit(img, img.get_rect(midtop=(cx, y + 30)))
+            for k, linha in enumerate(_quebrar(self.fonte_papel, papel, larg - 16)):   # texto longo: 2 linhas
+                img = self.fonte_papel.render(linha, True, (200, 200, 214))
+                tela.blit(img, img.get_rect(midtop=(cx, y + 30 + k * 18)))
         y = caixa.bottom - 40 - 22 * len(self.extras)
         pygame.draw.line(tela, VERMELHO, (caixa.x + 60, y - 14), (caixa.right - 60, y - 14), 2)
         for linha in self.extras:

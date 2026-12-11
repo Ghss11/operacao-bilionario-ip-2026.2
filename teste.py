@@ -70,6 +70,11 @@ TEMPO_MOSTRANDO_ENTREGA = 1.4                            # na rua: o tempo de ve
 ESCADAS_ENTRE = [{"jesen_subsolo", "jesen_terreo"}]      # entre esses andares é escada (fade preto)
 
 
+def texto_estrelas(n):
+    """1 -> "1 estrela", 2 -> "2 estrelas"."""
+    return f"{n} {'estrela' if n == 1 else 'estrelas'}"
+
+
 def caminho(*partes):
     return os.path.join(PASTA, *partes)
 
@@ -390,7 +395,7 @@ class Jogo:
         return ant is None or self.estrelas_da_mansao(ant) >= ESTRELAS_PARA_LIBERAR
 
     def aviso_trancada(self, porta):
-        return f"Trancada! Faça {ESTRELAS_PARA_LIBERAR} estrelas na {MANSOES[self.anterior(porta)]['titulo']}"
+        return f"Trancada! Faça {texto_estrelas(ESTRELAS_PARA_LIBERAR)} na {MANSOES[self.anterior(porta)]['titulo']}"
 
     def entrar(self, porta_id):
         fases = MANSOES[porta_id]["fases"]
@@ -425,7 +430,7 @@ class Jogo:
                 estrelas[i] = self.estrelas_da_mansao(porta)
             if not self.liberada(porta):
                 ant = MANSOES[self.anterior(porta)]["titulo"].replace("Mansão do ", "")
-                bloqueadas[i] = f"Faça {ESTRELAS_PARA_LIBERAR} estrelas no {ant}"
+                bloqueadas[i] = f"Faça {texto_estrelas(ESTRELAS_PARA_LIBERAR)} no {ant}"
         if self.modo in ("fase_concluida", "vitoria_esposa", "missao_concluida"):
             concluida = portas.index(self.porta_atual) + 1      # "PRÓXIMA" na mansão seguinte
         else:
@@ -1276,7 +1281,8 @@ class Jogo:
         elif r.get("liberou"):
             extra, cor = f"{r['liberou']} liberada!", (120, 255, 140)
         elif r.get("trancada"):
-            extra, cor = f"{ESTRELAS_PARA_LIBERAR} estrelas abrem a {r['trancada']}", (255, 170, 160)
+            abre = "abre" if ESTRELAS_PARA_LIBERAR == 1 else "abrem"
+            extra, cor = f"{texto_estrelas(ESTRELAS_PARA_LIBERAR)} {abre} a {r['trancada']}", (255, 170, 160)
         elif r["estrelas"] > r["recorde"]:
             extra, cor = "Novo recorde!", (255, 215, 80)
         elif r["estrelas"] < 3:
