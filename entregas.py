@@ -1,0 +1,196 @@
+# entregas.py
+# Caixa de correio, bolsa, relógio da fase e flagras (parte do Gabriel).
+#
+#   Bolsa        o que ela pega fica guardado aqui até ser ENTREGUE na caixa de correio do térreo
+#   Cronometro   conta o tempo de jogo da mansão e diz quantas estrelas ela perde por demorar
+#   desenhar_caixa_correio   a caixa de correio desenhada no mapa (bandeirinha levantada = tem entrega)
+#   painel_bolsa / painel_tempo / painel_flagras   os painéis do HUD
+#
+# As regras (tempos, tecla, número de flagras) ficam em dados/dados_fases.py.
+
+import math
+
+import pygame
+
+from dados.dados_fases import TEMPO_ESTRELAS, FLAGRAS_MAXIMO, TECLA_ENTREGA
+
+BRANCO = (255, 255, 255)
+CINZA = (160, 166, 186)
+VERDE = (90, 220, 120)
+AMARELO = (255, 205, 60)
+VERMELHO = (230, 50, 56)
+FUNDO = (14, 16, 26)
+
+
+def formatar_tempo(segundos):
+    """125.4 -> "02:05"."""
+    segundos = max(0, int(segundos))
+    return f"{segundos // 60:02d}:{segundos % 60:02d}"
+
+
+class Bolsa:
+    """Os itens que ela já pegou mas ainda não entregou."""
+
+    def __init__(self):
+        self.itens = []
+
+    def guardar(self, item):
+        self.itens.append(item)
+
+    def esvaziar(self):
+        """Tira tudo da bolsa (na hora da entrega) e devolve a lista."""
+        entregues, self.itens = self.itens, []
+        return entregues
+
+    def __len__(self):
+        return len(self.itens)
+
+
+class Cronometro:
+    """Relógio da mansão. As estrelas caem se ela demorar demais."""
+
+    def __init__(self, numero_fase):
+        limites = TEMPO_ESTRELAS.get(str(numero_fase), {"bom": 300, "maximo": 450})
+        self.bom = limites["bom"]
+        self.maximo = limites["maximo"]
+        self.tempo = 0.0
+
+    def atualizar(self, dt):
+        self.tempo += dt
+
+    def penalidade(self):
+        """Quantas estrelas ela perde pelo tempo: 0, 1 ou 2."""
+        if self.tempo > self.maximo:
+            return 2
+        if self.tempo > self.bom:
+            return 1
+        return 0
+
+    def estrelas_finais(self, estrelas_dos_itens):
+        return max(0, estrelas_dos_itens - self.penalidade())
+
+    def proximo_limite(self):
+        """O próximo tempo que, se passar, custa uma estrela (ou None se já passou dos dois)."""
+        if self.tempo <= self.bom:
+            return self.bom
+        if self.tempo <= self.maximo:
+            return self.maximo
+        return None
+
+
+# ============================================================================ desenho
+def _texto(tela, fonte, texto, cor, pos, largura_max):
+    """Escreve o texto em pos (canto de cima à esquerda); se não couber, encolhe para caber."""
+    img = fonte.render(texto, True, cor)
+    if img.get_width() > largura_max:
+        img = pygame.transform.smoothscale(img, (largura_max, img.get_height()))
+    tela.blit(img, pos)
+
+
+def _painel(tela, rect, alfa=205, borda=(90, 96, 120)):
+    fundo = pygame.Surface(rect.size, pygame.SRCALPHA)
+    pygame.draw.rect(fundo, FUNDO + (alfa,), fundo.get_rect(), border_radius=10)
+    tela.blit(fundo, rect.topleft)
+    pygame.draw.rect(tela, borda, rect, 1, border_radius=10)
+
+
+def desenhar_caixa_correio(tela, rect, bandeira=False, tempo=0.0, destaque=False):
+    """Caixa de correio azul em cima de um poste. rect = área da caixa na tela."""
+    w, h = max(rect.w, 18), max(rect.h, 18)
+    base = pygame.Rect(0, 0, w, h)
+    base.midbottom = rect.midbottom
+    if destaque:                                          # brilho quando ela tem coisa para entregar
+        brilho = pygame.Surface((w * 2, h * 2), pygame.SRCALPHA)
+        alfa = int(70 + 60 * (math.sin(tempo * 5) + 1) / 2)
+        pygame.draw.ellipse(brilho, (255, 215, 80, alfa), brilho.get_rect())
+        tela.blit(brilho, brilho.get_rect(center=base.center))
+    poste = pygame.Rect(0, 0, max(3, w // 7), int(h * 0.45))
+    poste.midbottom = base.midbottom
+    pygame.draw.rect(tela, (70, 58, 48), poste)
+    caixa = pygame.Rect(0, 0, int(w * 0.9), int(h * 0.55))
+    caixa.midbottom = (base.centerx, poste.top + 2)
+    pygame.draw.rect(tela, (16, 20, 34), caixa.inflate(4, 4), border_radius=max(3, w // 4))
+    pygame.draw.rect(tela, (40, 96, 200), caixa, border_radius=max(3, w // 4))
+    pygame.draw.rect(tela, (110, 160, 240), (caixa.x + 3, caixa.y + 3, caixa.w - 6, max(2, caixa.h // 5)),
+                     border_radius=2)
+    abertura = pygame.Rect(0, 0, int(caixa.w * 0.5), max(2, caixa.h // 8))
+    abertura.center = (caixa.centerx - caixa.w // 10, caixa.centery + caixa.h // 8)
+    pygame.draw.rect(tela, (12, 16, 28), abertura, border_radius=2)
+    haste_x = caixa.right - max(2, w // 10)
+    if bandeira:                                          # bandeirinha levantada
+        pygame.draw.line(tela, (40, 40, 40), (haste_x, caixa.centery), (haste_x, caixa.y - h // 3), 2)
+        pygame.draw.polygon(tela, VERMELHO, [(haste_x, caixa.y - h // 3), (haste_x + w // 3, caixa.y - h // 4),
+                                             (haste_x, caixa.y - h // 7)])
+    else:                                                 # bandeirinha abaixada
+        pygame.draw.line(tela, (40, 40, 40), (haste_x, caixa.centery), (haste_x + w // 4, caixa.centery), 2)
+        pygame.draw.rect(tela, (150, 40, 44), (haste_x + w // 6, caixa.centery - 2, w // 7 + 2, 5))
+
+
+def painel_bolsa(tela, fonte, fonte_peq, quantidade, x, y, pisca=0.0):
+    """Painel 'BOLSA: N itens · F na caixa de correio'. (x, y) = canto de cima à direita."""
+    caixa = pygame.Rect(0, 0, 266, 46)
+    caixa.topright = (x, y)
+    cor_borda = AMARELO if quantidade else (90, 96, 120)
+    if pisca > 0:
+        cor_borda = BRANCO
+    _painel(tela, caixa, borda=cor_borda)
+    # desenho da bolsa
+    corpo = pygame.Rect(caixa.x + 12, caixa.y + 16, 22, 18)
+    pygame.draw.arc(tela, (200, 150, 90), (corpo.x + 4, corpo.y - 9, 14, 16), 0, math.pi, 3)
+    pygame.draw.rect(tela, (170, 110, 60), corpo, border_radius=4)
+    pygame.draw.rect(tela, (230, 170, 100), (corpo.x + 2, corpo.y + 2, corpo.w - 4, 4), border_radius=2)
+    texto = f"BOLSA: {quantidade} {'item' if quantidade == 1 else 'itens'}"
+    _texto(tela, fonte, texto, BRANCO if quantidade else CINZA, (caixa.x + 44, caixa.y + 6), caixa.w - 54)
+    sub = f"Entregue na caixa de correio ({TECLA_ENTREGA})" if quantidade else "Revistar: segure ESPAÇO"
+    _texto(tela, fonte_peq, sub, AMARELO if quantidade else CINZA, (caixa.x + 44, caixa.y + 26), caixa.w - 54)
+    return caixa
+
+
+def painel_tempo(tela, fonte, fonte_peq, cronometro, x, y, relogio=0.0):
+    """Painel do relógio. (x, y) = canto de cima à direita."""
+    caixa = pygame.Rect(0, 0, 266, 46)
+    caixa.topright = (x, y)
+    pen = cronometro.penalidade()
+    cor = VERDE if pen == 0 else AMARELO if pen == 1 else VERMELHO
+    limite = cronometro.proximo_limite()
+    alerta = limite is not None and limite - cronometro.tempo < 30          # faltam menos de 30 s
+    borda = cor if not alerta or int(relogio * 3) % 2 == 0 else BRANCO
+    _painel(tela, caixa, borda=borda)
+    # relogiozinho
+    centro = (caixa.x + 23, caixa.centery)
+    pygame.draw.circle(tela, cor, centro, 12, 2)
+    ang = -math.pi / 2 + 2 * math.pi * (cronometro.tempo % 60) / 60
+    pygame.draw.line(tela, BRANCO, centro, (centro[0] + 8 * math.cos(ang), centro[1] + 8 * math.sin(ang)), 2)
+    pygame.draw.line(tela, BRANCO, centro, (centro[0], centro[1] - 6), 2)
+    _texto(tela, fonte, "TEMPO " + formatar_tempo(cronometro.tempo), BRANCO, (caixa.x + 44, caixa.y + 6), caixa.w - 54)
+    if limite is None:
+        sub = "Demorou demais: -2 estrelas"
+    elif pen == 0:
+        sub = "Sem perder estrela até " + formatar_tempo(limite)
+    else:
+        sub = "-1 estrela · outra às " + formatar_tempo(limite)
+    _texto(tela, fonte_peq, sub, cor, (caixa.x + 44, caixa.y + 26), caixa.w - 54)
+    return caixa
+
+
+def painel_flagras(tela, fonte, fonte_peq, flagras, x, y, pisca=0.0, relogio=0.0):
+    """Fase 3B: no lugar da barra de desconfiança. (x, y) = canto de cima à direita."""
+    caixa = pygame.Rect(0, 0, 266, 54)
+    caixa.topright = (x, y)
+    perigo = flagras >= FLAGRAS_MAXIMO - 1
+    borda = VERMELHO if (pisca > 0 or (perigo and int(relogio * 3) % 2 == 0)) else (90, 96, 120)
+    _painel(tela, caixa, borda=borda)
+    tela.blit(fonte_peq.render("FLAGRAS (contam pro Jesen)", True, BRANCO), (caixa.x + 12, caixa.y + 7))
+    contagem = fonte_peq.render(f"{flagras}/{FLAGRAS_MAXIMO}", True, VERMELHO if flagras else CINZA)
+    tela.blit(contagem, contagem.get_rect(topright=(caixa.right - 10, caixa.y + 7)))
+    for i in range(FLAGRAS_MAXIMO):                       # um olho para cada flagra
+        cx = caixa.x + 26 + i * 48
+        cy = caixa.y + 36
+        aceso = i < flagras
+        cor = VERMELHO if aceso else (70, 74, 92)
+        pygame.draw.ellipse(tela, cor, (cx - 15, cy - 8, 30, 16), 0 if aceso else 2)
+        pygame.draw.circle(tela, BRANCO if aceso else (70, 74, 92), (cx, cy), 4)
+    if perigo and int(relogio * 3) % 2 == 0:
+        img = fonte.render("MAIS UM E ELES CONTAM!", True, VERMELHO)
+        tela.blit(img, img.get_rect(midtop=(caixa.centerx, caixa.bottom + 4)))
+    return caixa

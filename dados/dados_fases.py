@@ -206,6 +206,37 @@ FRASE_PEGA = {
     "3B": "Amor, larga essa jaqueta. Eu posso explicar!",
 }
 
+# CAIXA DE CORREIO (parte do Gabriel: entregas.py)
+# O que ela pega vai para a BOLSA. Só conta (itens, pontos e estrelas) depois de ENTREGAR na caixa de
+# correio do térreo, apertando a tecla F perto dela. Sair da mansão com coisa na bolsa = perder o que
+# está na bolsa (o jogo avisa antes).
+TECLA_ENTREGA = "F"
+
+# TEMPO: cada mansão tem um tempo bom. Passou dele, perde 1 estrela; passou do tempo máximo, perde 2.
+# (segundos; o relógio só anda enquanto ela está jogando — pausa e telas não contam)
+TEMPO_ESTRELAS = {
+    "1": {"bom": 4 * 60, "maximo": 6 * 60},       # Braian: 3 andares
+    "2": {"bom": 4 * 60, "maximo": 6 * 60},       # Marcos: 3 andares
+    "3A": {"bom": 6 * 60, "maximo": 9 * 60},      # Jesen: 5 andares
+    "3B": {"bom": 6 * 60, "maximo": 9 * 60},
+}
+
+# FASE 3B (a esposa): em vez da barra de desconfiança, os FLAGRAS. Cada vez que um segurança
+# (ou o Jesen, o robô ou uma câmera) vê ela VASCULHANDO, ele ameaça contar para o marido.
+# No 5º flagra, contaram tudo: derrota.
+FASES_COM_FLAGRAS = ("3b",)
+FLAGRAS_MAXIMO = 5
+ESPERA_ENTRE_FLAGRAS = 4.0     # o mesmo segurança só conta de novo depois desse tempo (segundos)
+FALAS_FLAGRA = {
+    "seguranca": ["Madame... vou ter que contar isso pro Sr. Jesen.",
+                  "Isso vai direto pro seu marido!",
+                  "Anotado. O patrão vai saber disso.",
+                  "Vou ligar pro Sr. Jesen agora mesmo."],
+    "jesen": ["Amor... o que você está procurando aí?", "Querida, isso aí é meu. Larga."],
+    "robo": ["BIP! Relatório enviado ao Sr. Jesen.", "BIP BIP. Comportamento suspeito registrado."],
+    "camera": ["A câmera gravou você!", "Câmera: gravado e enviado ao Jesen!"],
+}
+
 # SALA SECRETA (suíte atrás do quadro da cozinha, 2º andar do Jesen):
 #   "facial": a personagem tem o rosto cadastrado e entra direto (a infiltrada, fase 3A)
 #   "senha":  a facial é negada e ela precisa digitar a senha; ERROU = AUTODESTRUIÇÃO = derrota

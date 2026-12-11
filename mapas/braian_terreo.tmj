@@ -8,7 +8,7 @@
  "tilewidth": 32,
  "tileheight": 32,
  "infinite": false,
- "nextobjectid": 85,
+ "nextobjectid": 86,
  "nextlayerid": 2,
  "properties": [
   {
@@ -1362,9 +1362,20 @@
      "name": "",
      "type": "saida",
      "x": 745,
-     "y": 840,
+     "y": 880,
      "width": 110,
-     "height": 360,
+     "height": 320,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 85,
+     "name": "Caixa de correio",
+     "type": "entrega",
+     "x": 697,
+     "y": 850,
+     "width": 40,
+     "height": 40,
      "rotation": 0,
      "visible": true
     }

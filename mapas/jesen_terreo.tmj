@@ -8,7 +8,7 @@
  "tilewidth": 32,
  "tileheight": 32,
  "infinite": false,
- "nextobjectid": 160,
+ "nextobjectid": 161,
  "nextlayerid": 2,
  "properties": [
   {
@@ -2164,6 +2164,17 @@
      "y": 980,
      "width": 112,
      "height": 50,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 160,
+     "name": "Caixa de correio",
+     "type": "entrega",
+     "x": 712,
+     "y": 922,
+     "width": 36,
+     "height": 40,
      "rotation": 0,
      "visible": true
     }

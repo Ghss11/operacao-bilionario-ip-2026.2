@@ -388,8 +388,11 @@ def desenhar_alarme_autodestruicao(tela, tempo, fonte_grande, fonte):
     tela.blit(img, img.get_rect(midbottom=(caixa.centerx, caixa.bottom - 18)))
 
 
-def desenhar_faixa_autodestruicao(tela, tempo, fonte_titulo, fonte):
-    """Na tela de DERROTA: cobre o título da arte com o motivo da derrota."""
+def desenhar_faixa_autodestruicao(tela, tempo, fonte_titulo, fonte, titulo="AUTODESTRUIÇÃO!",
+                                  subtitulo="As provas foram destruídas."):
+    """Na tela de DERROTA: cobre o título da arte com o motivo da derrota
+    (também usada nos flagras da fase 3B, com outro título)."""
+    texto_titulo, texto_sub = titulo, subtitulo
     caixa = pygame.Rect(0, 0, 660, 214)
     caixa.midtop = (tela.get_width() // 2, 14)
     pygame.draw.rect(tela, (0, 0, 0), caixa.move(0, 8), border_radius=14)
@@ -401,8 +404,8 @@ def desenhar_faixa_autodestruicao(tela, tempo, fonte_titulo, fonte):
     pygame.draw.rect(tela, VERMELHO, caixa, 4, border_radius=14)
     brilho = 0.75 + 0.25 * math.sin(tempo * 5)
     cor = (255, int(70 * brilho), int(60 * brilho))
-    titulo = fonte_titulo.render("AUTODESTRUIÇÃO!", True, cor)
-    sombra = fonte_titulo.render("AUTODESTRUIÇÃO!", True, (90, 0, 0))
+    titulo = fonte_titulo.render(texto_titulo, True, cor)
+    sombra = fonte_titulo.render(texto_titulo, True, (90, 0, 0))
     largura_max = caixa.w - 60                            # cabe sempre dentro da faixa
     if titulo.get_width() > largura_max:
         fator = largura_max / titulo.get_width()
@@ -412,5 +415,7 @@ def desenhar_faixa_autodestruicao(tela, tempo, fonte_titulo, fonte):
     centro = (caixa.centerx, caixa.y + 88)
     tela.blit(sombra, sombra.get_rect(center=(centro[0] + 4, centro[1] + 5)))
     tela.blit(titulo, titulo.get_rect(center=centro))
-    sub = fonte.render("As provas foram destruídas.", True, BRANCO)
+    sub = fonte.render(texto_sub, True, BRANCO)
+    if sub.get_width() > caixa.w - 40:
+        sub = pygame.transform.smoothscale(sub, (caixa.w - 40, sub.get_height()))
     tela.blit(sub, sub.get_rect(center=(caixa.centerx, caixa.y + 150)))

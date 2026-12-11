@@ -299,6 +299,7 @@ class HUD:
         self.mensagem_final = fase.get("mensagem_final",
                                        "Leve tudo até a caixa de correio!" if tem_entrega else "Você achou todas as provas!")
         self.desconfianca = self._barra = 0.0
+        self.mostrar_desconfianca = True     # a fase 3B troca a barra pelos flagras (teste.py desenha)
         self.mensagens.clear()
         self._tempo_andar = 0.0
 
@@ -309,9 +310,10 @@ class HUD:
 
     DURACAO_RARO = 1.9
 
-    def item_coletado(self, dados_item, mensagem=None, origem=None):
+    def item_coletado(self, dados_item, mensagem=None, origem=None, silencioso=False):
         """Soma o item, mostra a piada e faz a animação de coleta.
-        origem = (x, y) da personagem NA TELA; sem origem, o ícone sai do meio da tela."""
+        origem = (x, y) da personagem NA TELA; sem origem, o ícone sai do meio da tela.
+        silencioso=True: sem a caixinha de mensagem (usado na entrega da caixa de correio)."""
         nome = dados_item["nome"]
         pontos = dados_item.get("pontos", 0)
         self.coletados[nome] = self.coletados.get(nome, 0) + 1
@@ -320,7 +322,8 @@ class HUD:
         texto = mensagem or random.choice(dados_item.get("mensagens", [""]))
         rotulo = "ITEM COLETADO · " + TIPOS.get(dados_item.get("tipo", "comum"), "COMUM")
         cor = cor_visivel(dados_item.get("cor", self.cor), self.cor)
-        self.mensagens.append(Mensagem(nome, texto, cor, dados_item, rotulo=rotulo, pontos=pontos))
+        if not silencioso:
+            self.mensagens.append(Mensagem(nome, texto, cor, dados_item, rotulo=rotulo, pontos=pontos))
         self._flutuantes.append(Flutuante(f"+{pontos}", origem, cor))
         if dados_item.get("tipo") == "raro":
             # item raro: primeiro a comemoração no meio da tela, depois o voo até a lista
@@ -438,7 +441,8 @@ class HUD:
     # ------------------------------------------------------------------ desenhar
     def desenhar(self, tela):
         self.desenhar_itens(tela)
-        self.desenhar_desconfianca(tela)
+        if getattr(self, "mostrar_desconfianca", True):
+            self.desenhar_desconfianca(tela)
         self.desenhar_andar(tela)
         self.desenhar_dica(tela)
         if not self._raro:

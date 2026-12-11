@@ -87,8 +87,10 @@ def desenhar_cadeado(tela, cx, cy, t=1.0):
 class TelaEscolhaFase(Cena):
     def __init__(self, jogo, fase_concluida=1, estrelas=None, ao_escolher=None, sons=None,
                  mostrar_todas=False, bloqueadas=None, titulo=None, subtitulo=None, ao_voltar=None,
-                 fundo=None, largura=config.LARGURA, altura=config.ALTURA):
+                 fundo=None, largura=config.LARGURA, altura=config.ALTURA, teclas_extras=None, rodape=None):
         super().__init__(jogo)
+        self.teclas_extras = teclas_extras or {}      # tecla -> função (ex.: R = ir para a rua)
+        self.rodape = rodape
         self.largura, self.altura = largura, altura
         self.bloqueadas = bloqueadas or {}
         self.titulo, self.subtitulo = titulo, subtitulo
@@ -187,6 +189,8 @@ class TelaEscolhaFase(Cena):
                     self._mover(1)
                 elif evento.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
                     self._confirmar()
+                elif evento.key in self.teclas_extras:
+                    self.teclas_extras[evento.key]()
                 elif evento.key == pygame.K_ESCAPE:
                     if self.ao_voltar:
                         self.ao_voltar()
@@ -316,5 +320,5 @@ class TelaEscolhaFase(Cena):
         if self.tempo_aviso > 0:
             self._texto(tela, self.aviso, self.fonte_dica, config.DOURADO, (meio, self.altura - 64))
         voltar = "voltar" if self.ao_voltar else "menu"
-        self._texto(tela, f"A/D ou setas: escolher     ENTER: confirmar     ESC: {voltar}", self.fonte_dica,
-                    COR_TEXTO_SUAVE, (meio, self.altura - 30))
+        rodape = self.rodape or f"A/D ou setas: escolher     ENTER: confirmar     ESC: {voltar}"
+        self._texto(tela, rodape, self.fonte_dica, COR_TEXTO_SUAVE, (meio, self.altura - 30))
