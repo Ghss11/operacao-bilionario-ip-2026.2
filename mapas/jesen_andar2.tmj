@@ -8,7 +8,7 @@
  "tilewidth": 32,
  "tileheight": 32,
  "infinite": false,
- "nextobjectid": 131,
+ "nextobjectid": 132,
  "nextlayerid": 2,
  "properties": [
   {
@@ -415,6 +415,17 @@
      "y": 36,
      "width": 684,
      "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 131,
+     "name": "",
+     "type": "parede",
+     "x": 756,
+     "y": 36,
+     "width": 684,
+     "height": 38,
      "rotation": 0,
      "visible": true
     },
@@ -1535,7 +1546,7 @@
     },
     {
      "id": 121,
-     "name": "Cofrinho atrás do quadro",
+     "name": "Cofre do quadro da caveira",
      "type": "esconderijo",
      "x": 846,
      "y": 680,

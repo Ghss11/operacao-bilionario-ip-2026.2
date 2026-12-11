@@ -1,0 +1,786 @@
+{
+ "type": "map",
+ "version": "1.10",
+ "orientation": "orthogonal",
+ "renderorder": "right-down",
+ "width": 60,
+ "height": 43,
+ "tilewidth": 40,
+ "tileheight": 40,
+ "infinite": false,
+ "layers": [
+  {
+   "type": "imagelayer",
+   "id": 1,
+   "name": "mapa",
+   "image": "rua.png",
+   "x": 0,
+   "y": 0,
+   "opacity": 1,
+   "visible": true
+  },
+  {
+   "type": "objectgroup",
+   "id": 2,
+   "name": "objetos",
+   "objects": [
+    {
+     "id": 1,
+     "name": "parede",
+     "type": "parede",
+     "x": 0,
+     "y": 0,
+     "width": 2400,
+     "height": 525,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 2,
+     "name": "parede",
+     "type": "parede",
+     "x": 0,
+     "y": 525,
+     "width": 333,
+     "height": 138,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 3,
+     "name": "parede",
+     "type": "parede",
+     "x": 492,
+     "y": 525,
+     "width": 633,
+     "height": 138,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 4,
+     "name": "parede",
+     "type": "parede",
+     "x": 1275,
+     "y": 525,
+     "width": 638,
+     "height": 138,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 5,
+     "name": "parede",
+     "type": "parede",
+     "x": 2060,
+     "y": 525,
+     "width": 340,
+     "height": 138,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 6,
+     "name": "parede",
+     "type": "parede",
+     "x": 48,
+     "y": 693,
+     "width": 84,
+     "height": 69,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 7,
+     "name": "parede",
+     "type": "parede",
+     "x": 225,
+     "y": 682,
+     "width": 75,
+     "height": 90,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 8,
+     "name": "parede",
+     "type": "parede",
+     "x": 488,
+     "y": 702,
+     "width": 105,
+     "height": 36,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 9,
+     "name": "parede",
+     "type": "parede",
+     "x": 596,
+     "y": 693,
+     "width": 78,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 10,
+     "name": "parede",
+     "type": "parede",
+     "x": 822,
+     "y": 729,
+     "width": 36,
+     "height": 39,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 11,
+     "name": "parede",
+     "type": "parede",
+     "x": 855,
+     "y": 693,
+     "width": 87,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 12,
+     "name": "parede",
+     "type": "parede",
+     "x": 1012,
+     "y": 682,
+     "width": 75,
+     "height": 90,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 13,
+     "name": "parede",
+     "type": "parede",
+     "x": 1286,
+     "y": 702,
+     "width": 105,
+     "height": 36,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 14,
+     "name": "parede",
+     "type": "parede",
+     "x": 1406,
+     "y": 693,
+     "width": 78,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 15,
+     "name": "parede",
+     "type": "parede",
+     "x": 1542,
+     "y": 729,
+     "width": 36,
+     "height": 39,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 16,
+     "name": "parede",
+     "type": "parede",
+     "x": 1641,
+     "y": 693,
+     "width": 84,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 17,
+     "name": "parede",
+     "type": "parede",
+     "x": 1797,
+     "y": 682,
+     "width": 78,
+     "height": 90,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 18,
+     "name": "parede",
+     "type": "parede",
+     "x": 2096,
+     "y": 702,
+     "width": 105,
+     "height": 36,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 19,
+     "name": "parede",
+     "type": "parede",
+     "x": 2199,
+     "y": 693,
+     "width": 81,
+     "height": 72,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 20,
+     "name": "parede",
+     "type": "parede",
+     "x": 336,
+     "y": 788,
+     "width": 18,
+     "height": 18,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 21,
+     "name": "parede",
+     "type": "parede",
+     "x": 771,
+     "y": 788,
+     "width": 18,
+     "height": 18,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 22,
+     "name": "parede",
+     "type": "parede",
+     "x": 1581,
+     "y": 788,
+     "width": 18,
+     "height": 18,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 23,
+     "name": "parede",
+     "type": "parede",
+     "x": 1926,
+     "y": 788,
+     "width": 18,
+     "height": 18,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 24,
+     "name": "parede",
+     "type": "parede",
+     "x": 78,
+     "y": 855,
+     "width": 285,
+     "height": 128,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 25,
+     "name": "parede",
+     "type": "parede",
+     "x": 1050,
+     "y": 1080,
+     "width": 278,
+     "height": 128,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 26,
+     "name": "parede",
+     "type": "parede",
+     "x": 1860,
+     "y": 858,
+     "width": 292,
+     "height": 128,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 27,
+     "name": "parede",
+     "type": "parede",
+     "x": 186,
+     "y": 1252,
+     "width": 18,
+     "height": 18,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 28,
+     "name": "parede",
+     "type": "parede",
+     "x": 831,
+     "y": 1252,
+     "width": 18,
+     "height": 18,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 29,
+     "name": "parede",
+     "type": "parede",
+     "x": 1551,
+     "y": 1252,
+     "width": 18,
+     "height": 18,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 30,
+     "name": "parede",
+     "type": "parede",
+     "x": 2196,
+     "y": 1252,
+     "width": 18,
+     "height": 18,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 31,
+     "name": "parede",
+     "type": "parede",
+     "x": 622,
+     "y": 1287,
+     "width": 82,
+     "height": 82,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 32,
+     "name": "parede",
+     "type": "parede",
+     "x": 1102,
+     "y": 1287,
+     "width": 82,
+     "height": 82,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 33,
+     "name": "parede",
+     "type": "parede",
+     "x": 1830,
+     "y": 1287,
+     "width": 90,
+     "height": 90,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 34,
+     "name": "parede",
+     "type": "parede",
+     "x": 477,
+     "y": 1326,
+     "width": 36,
+     "height": 30,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 35,
+     "name": "parede",
+     "type": "parede",
+     "x": 1497,
+     "y": 1314,
+     "width": 93,
+     "height": 39,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 36,
+     "name": "parede",
+     "type": "parede",
+     "x": 342,
+     "y": 1418,
+     "width": 232,
+     "height": 150,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 37,
+     "name": "parede",
+     "type": "parede",
+     "x": 562,
+     "y": 1476,
+     "width": 68,
+     "height": 18,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 38,
+     "name": "parede",
+     "type": "parede",
+     "x": 45,
+     "y": 1455,
+     "width": 128,
+     "height": 112,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 39,
+     "name": "parede",
+     "type": "parede",
+     "x": 630,
+     "y": 1448,
+     "width": 128,
+     "height": 120,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 40,
+     "name": "parede",
+     "type": "parede",
+     "x": 195,
+     "y": 1598,
+     "width": 128,
+     "height": 128,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 41,
+     "name": "parede",
+     "type": "parede",
+     "x": 1628,
+     "y": 1590,
+     "width": 128,
+     "height": 128,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 42,
+     "name": "parede",
+     "type": "parede",
+     "x": 2078,
+     "y": 1598,
+     "width": 120,
+     "height": 120,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 43,
+     "name": "parede",
+     "type": "parede",
+     "x": 2228,
+     "y": 1470,
+     "width": 120,
+     "height": 112,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 44,
+     "name": "parede",
+     "type": "parede",
+     "x": 1830,
+     "y": 1440,
+     "width": 360,
+     "height": 75,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 45,
+     "name": "parede",
+     "type": "parede",
+     "x": 2002,
+     "y": 1515,
+     "width": 15,
+     "height": 52,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 46,
+     "name": "parede",
+     "type": "parede",
+     "x": 900,
+     "y": 1437,
+     "width": 180,
+     "height": 48,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 47,
+     "name": "parede",
+     "type": "parede",
+     "x": 1320,
+     "y": 1437,
+     "width": 180,
+     "height": 48,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 48,
+     "name": "parede",
+     "type": "parede",
+     "x": 978,
+     "y": 1497,
+     "width": 21,
+     "height": 21,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 49,
+     "name": "parede",
+     "type": "parede",
+     "x": 1398,
+     "y": 1497,
+     "width": 21,
+     "height": 21,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 50,
+     "name": "parede",
+     "type": "parede",
+     "x": 1119,
+     "y": 1509,
+     "width": 162,
+     "height": 162,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 51,
+     "name": "parede",
+     "type": "parede",
+     "x": 912,
+     "y": 1647,
+     "width": 102,
+     "height": 33,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 52,
+     "name": "parede",
+     "type": "parede",
+     "x": 1388,
+     "y": 1647,
+     "width": 102,
+     "height": 33,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 53,
+     "name": "parede",
+     "type": "parede",
+     "x": 0,
+     "y": 0,
+     "width": 12,
+     "height": 1740,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 54,
+     "name": "parede",
+     "type": "parede",
+     "x": 2388,
+     "y": 0,
+     "width": 12,
+     "height": 1740,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 55,
+     "name": "parede",
+     "type": "parede",
+     "x": 0,
+     "y": 1725,
+     "width": 2400,
+     "height": 15,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 56,
+     "name": "Mansão do Braian",
+     "type": "porta",
+     "x": 342,
+     "y": 502,
+     "width": 144,
+     "height": 52,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "mansao",
+       "type": "string",
+       "value": "braian"
+      }
+     ]
+    },
+    {
+     "id": 57,
+     "name": "Mansão do Marcos",
+     "type": "porta",
+     "x": 1132,
+     "y": 502,
+     "width": 138,
+     "height": 52,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "mansao",
+       "type": "string",
+       "value": "marcos"
+      }
+     ]
+    },
+    {
+     "id": 58,
+     "name": "Mansão do Jesen",
+     "type": "porta",
+     "x": 1914,
+     "y": 502,
+     "width": 147,
+     "height": 52,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "mansao",
+       "type": "string",
+       "value": "jesen"
+      }
+     ]
+    },
+    {
+     "id": 59,
+     "name": "Rua dos Bilionários",
+     "type": "sala",
+     "x": 0,
+     "y": 0,
+     "width": 2400,
+     "height": 1740,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 60,
+     "name": "inicio",
+     "type": "inicio",
+     "x": 1200,
+     "y": 1462,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 61,
+     "name": "Caixa de correio (braian)",
+     "type": "entrega",
+     "x": 225,
+     "y": 668,
+     "width": 78,
+     "height": 110,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "mansao",
+       "type": "string",
+       "value": "braian"
+      }
+     ]
+    },
+    {
+     "id": 62,
+     "name": "Caixa de correio (marcos)",
+     "type": "entrega",
+     "x": 1014,
+     "y": 668,
+     "width": 78,
+     "height": 110,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "mansao",
+       "type": "string",
+       "value": "marcos"
+      }
+     ]
+    },
+    {
+     "id": 63,
+     "name": "Caixa de correio (jesen)",
+     "type": "entrega",
+     "x": 1797,
+     "y": 668,
+     "width": 78,
+     "height": 110,
+     "rotation": 0,
+     "visible": true,
+     "properties": [
+      {
+       "name": "mansao",
+       "type": "string",
+       "value": "jesen"
+      }
+     ]
+    }
+   ],
+   "opacity": 1,
+   "visible": true,
+   "x": 0,
+   "y": 0,
+   "draworder": "topdown"
+  }
+ ],
+ "tilesets": [],
+ "nextlayerid": 3,
+ "nextobjectid": 64,
+ "properties": [
+  {
+   "name": "andar",
+   "type": "string",
+   "value": "Rua dos Bilionários"
+  },
+  {
+   "name": "mansao",
+   "type": "string",
+   "value": "Rua"
+  }
+ ]
+}

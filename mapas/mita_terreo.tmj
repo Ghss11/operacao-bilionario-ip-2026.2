@@ -8,7 +8,7 @@
  "tilewidth": 32,
  "tileheight": 32,
  "infinite": false,
- "nextobjectid": 79,
+ "nextobjectid": 80,
  "nextlayerid": 2,
  "properties": [
   {
@@ -1258,13 +1258,13 @@
      "point": true
     },
     {
-     "id": 78,
-     "name": "Caixa de correio secreta",
-     "type": "entrega",
-     "x": 690,
-     "y": 950,
-     "width": 44,
-     "height": 40,
+     "id": 79,
+     "name": "Porta de saída",
+     "type": "saida",
+     "x": 800,
+     "y": 990,
+     "width": 40,
+     "height": 70,
      "rotation": 0,
      "visible": true
     }

@@ -6,3 +6,8 @@ venv/
 .vscode/
 .idea/
 .DS_Store
+recordes.json
+
+# robô testador (ferramentas/testar_jogo.py)
+ferramentas/relatorio_testes.md
+ferramentas/recordes_do_robo.json
