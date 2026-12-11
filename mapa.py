@@ -1,16 +1,26 @@
 
 import json
+import os
 import pygame
 
 def ler_propriedades(obj):
     return {p["name"]: p["value"] for p in obj.get("properties", [])}
 
+SEM_ACENTO = str.maketrans("áàâãéêíóôõúç", "aaaaeeiooouc")
+
+def caminho_da_imagem(caminho, mapa):
+    """A imagem do andar: a da camada de imagem do Tiled (se o mapa tiver uma) ou <nome>.png."""
+    for camada in mapa.get("layers", []):
+        if camada.get("type") == "imagelayer" and camada.get("image"):
+            return os.path.join(os.path.dirname(caminho), camada["image"])
+    return caminho + ".png"
+
 class Andar:
     def __init__(self, caminho):
         self.caminho = caminho
-        self.imagem = pygame.image.load(caminho + ".png").convert()
         with open(caminho + ".tmj", encoding="utf-8") as arquivo:
             mapa = json.load(arquivo)
+        self.imagem = pygame.image.load(caminho_da_imagem(caminho, mapa)).convert()
         
         self.paredes = []
         self.salas = []
@@ -57,7 +67,9 @@ class Andar:
                 elif classe == "saida":
                     self.saida = rect
                 elif classe == "esconderijo":
-                    self.esconderijos.append({"nome": obj["name"], "rect": rect,"tipo": props.get("tipo", "gaveta"),"tempo_busca": props.get("tempo_busca", 1.0)})
+                    tipo = str(props.get("tipo", "gaveta")).lower().translate(SEM_ACENTO)   # "armário" = "armario"
+                    self.esconderijos.append({"nome": obj["name"], "rect": rect, "tipo": tipo,
+                                              "tempo_busca": float(props.get("tempo_busca", 1.0))})
                 elif classe == "camera":
                     self.cameras.append({"rect": rect,"posicao": (props["cam_x"], props["cam_y"]),"intervalo": props.get("intervalo", 3.0)})
                 elif classe == "patrulha":
