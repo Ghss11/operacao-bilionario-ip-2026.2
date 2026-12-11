@@ -188,6 +188,20 @@ def painel_bolsa(tela, fonte, fonte_peq, quantidade, x, y, pisca=0.0):
     return caixa
 
 
+def painel_entregues(tela, fonte, fonte_peq, achados, total, estrelas, x, y):
+    """Na rua: 'ENTREGUES 4/10' + as estrelas que ela teria se encerrasse agora. (x, y) = canto de cima à direita."""
+    from hud import estrela_hud                         # (o desenho de estrela do HUD do Josiel)
+    caixa = pygame.Rect(0, 0, 266, 46)
+    caixa.topright = (x, y)
+    _painel(tela, caixa, borda=AMARELO if achados else (90, 96, 120))
+    _texto(tela, fonte, f"ENTREGUES: {achados}/{total}", BRANCO, (caixa.x + 12, caixa.y + 6), 170)
+    _texto(tela, fonte_peq, f"Encerrar agora: {estrelas} {'estrela' if estrelas == 1 else 'estrelas'}",
+           AMARELO if estrelas else CINZA, (caixa.x + 12, caixa.y + 26), 180)
+    for k in range(3):
+        estrela_hud(tela, caixa.right - 62 + k * 22, caixa.centery, 9, k < estrelas)
+    return caixa
+
+
 def painel_tempo(tela, fonte, fonte_peq, cronometro, x, y, relogio=0.0):
     """Painel do relógio. (x, y) = canto de cima à direita."""
     caixa = pygame.Rect(0, 0, 266, 46)
